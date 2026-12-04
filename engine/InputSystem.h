@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Keyboard.h"
+#include "InputComponent.h"
+#include "Scene.h"
 
 namespace ECSEngine {
 
@@ -19,7 +21,17 @@ public:
         return name;
     }
 
-    tSystemReturn Run(EngineView<Components...>* engine) override { return kContinue; }
+    // Codex port of the Project 2 input component update.
+    tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...>* scene) override {
+        auto& inputs = scene->GetEntityManager().template GetComponentStorage<InputComponent>();
+        const auto& frame = engine->GetInput();
+        for (size_t i = 0; i < inputs.mStorage.size(); ++i) {
+            if (!inputs.mValid[i]) continue;
+            inputs.mStorage[i].lastKeydown = frame.lastKeydown;
+            inputs.mStorage[i].keydown = frame.keydown;
+        }
+        return kContinue;
+    }
 };
 
 }  // namespace ECSEngine

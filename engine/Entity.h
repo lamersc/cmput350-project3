@@ -1,11 +1,11 @@
 #pragma once
 
-#include <array>
-#include <tuple>
+// Adapted from the team's AI-assisted Project 2 engine. See ABOUT.TXT.
 
-// An entity can have any component it is templated with,
-// but does not have these installed by default.
-// This is a base class for all entities in the ECS system.
+#include <array>
+#include <cstddef>
+#include <string>
+#include <tuple>
 
 namespace ECSEngine {
 
@@ -17,9 +17,11 @@ public:
 
 private:
     Entity() = default;
-    Entity(EntityID eid, const std::string& name) : mID(eid), mType(name) {}
+    Entity(EntityID eid, const std::string& name, size_t generation)
+        : mID(eid), mType(name), mGeneration(generation) {}
     EntityID mID;
     std::string mType;
+    size_t mGeneration = 0;
 
     template <typename... T>
     friend class EntityManager;
