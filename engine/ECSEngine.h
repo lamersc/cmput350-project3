@@ -1,84 +1,69 @@
 #pragma once
 
-#include <vector>
-
-#include "CameraComponent.h"
-#include "CollisionComponent.h"
-#include "EntityManager.h"
-#include "InputComponent.h"
-#include "LocationComponent.h"
-#include "MathUtil.h"
-#include "ScoreComponent.h"
-#include "SoundManager.h"
-#include "SpawnComponent.h"
-#include "SpriteComponent.h"
-#include "SpriteManager.h"
-#include "SystemManager.h"
-#include "WindowManager.h"
-#include <SFML/Graphics.hpp>
-#include <SFML/Window.hpp>
+// Codex implementation of the Project 3 scene loop. See ABOUT.TXT.
+#include "Scene.h"
 
 namespace ECSEngine {
 
 template <typename... Components>
-class EngineView {
-public:
-    virtual SoundManager& GetSoundManager() = 0;
-    virtual SpriteManager& GetSpriteManager() = 0;
-    virtual EntityManager<Components...>& GetEntityManager() = 0;
-    virtual WindowManager& GetWindowManager() = 0;
-};
-
-template <typename... Components>
 class ECSEngine : public EngineView<Components...> {
 public:
-    ECSEngine(unsigned int width, unsigned int height, const std::string& name);
-    ~ECSEngine();
+    using ScenePtr = typename EngineView<Components...>::ScenePtr;
 
-    void Run();
+    ECSEngine(unsigned int width, unsigned int height, const std::string& name)
+        : mWindowManager(width, height, name) {}
 
-    SoundManager& GetSoundManager() override { return mSoundManager; }
+    ECSEngine(const ECSEngine&) = delete;
+    ECSEngine& operator=(const ECSEngine&) = delete;
 
-    SpriteManager& GetSpriteManager() override { return mSpriteManager; }
-
-    EntityManager<Components...>& GetEntityManager() override { return mEntityManager; }
-
+    ScenePtr GetScene() override { return mScenes.empty() ? nullptr : mScenes.back(); }
+    ScenePtr MakeScene() override { return std::make_shared<ECSScene<Components...>>(mWindowManager); }
     WindowManager& GetWindowManager() override { return mWindowManager; }
+    const FrameInput& GetInput() const override { return mInput; }
 
-    SystemManager<Components...>& GetSystemManager() { return mSystemManager; }
+    void AddScene(ScenePtr scene) override {
+        if (!scene || scene->GetWindowManager().GetWindow() != mWindowManager.GetWindow())
+            throw std::invalid_argument("A scene must share the engine window");
+        (mInFrame ? mNewScenes : mScenes).push_back(std::move(scene));
+    }
+    void PopScene() override {
+        if (mInFrame) mPopRequested = true;
+        else if (!mScenes.empty()) mScenes.pop_back();
+    }
+
+    void Run() {
+        if (mInFrame) throw std::logic_error("Cannot nest the engine loop");
+        auto window = mWindowManager.GetWindow();
+        window->setFramerateLimit(60);
+        while (window->isOpen() && !mScenes.empty()) {
+            mInput.Poll(*window);
+            if (!window->isOpen()) break;
+            window->clear();
+            mInFrame = true;
+            tSceneReturn result;
+            try {
+                result = mScenes.back()->DoOneFrame(this);
+            } catch (...) {
+                mInFrame = false;
+                mPopRequested = false;
+                mNewScenes.clear();
+                throw;
+            }
+            mInFrame = false;
+            if (window->isOpen()) window->display();
+            if (result == kSceneDone || mPopRequested) mScenes.pop_back();
+            mPopRequested = false;
+            mScenes.insert(mScenes.end(), mNewScenes.begin(), mNewScenes.end());
+            mNewScenes.clear();
+        }
+    }
 
 private:
-    bool ProcessEvents();
-    void DebugDraw();
-
-    EntityManager<Components...> mEntityManager;
-    SystemManager<Components...> mSystemManager;
-    SpriteManager mSpriteManager;
-    SoundManager mSoundManager;
     WindowManager mWindowManager;
-
-    // For debugging - pause and step the engine
-    bool running, step;
-    int debug;
+    FrameInput mInput;
+    std::vector<ScenePtr> mScenes, mNewScenes;
+    bool mInFrame = false;
+    bool mPopRequested = false;
 };
-
-template <typename... Components>
-ECSEngine<Components...>::ECSEngine(unsigned int width, unsigned int height,
-                                    const std::string& name)
-    : mWindowManager(width, height, name) {}
-
-template <typename... Components>
-ECSEngine<Components...>::~ECSEngine() {}
-
-template <typename... Components>
-void ECSEngine<Components...>::Run() {}
-
-template <typename... Components>
-bool ECSEngine<Components...>::ProcessEvents() {
-    return true;
-}
-
-template <typename... Components>
-void ECSEngine<Components...>::DebugDraw() {}
 
 }  // namespace ECSEngine
