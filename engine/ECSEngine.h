@@ -1,7 +1,14 @@
 #pragma once
 
 // Codex implementation of the Project 3 scene loop. See ABOUT.TXT.
+#include "CameraComponent.h"
+#include "CollisionComponent.h"
+#include "InputComponent.h"
+#include "LocationComponent.h"
 #include "Scene.h"
+#include "ScoreComponent.h"
+#include "SpawnComponent.h"
+#include "SpriteComponent.h"
 
 namespace ECSEngine {
 
@@ -40,6 +47,8 @@ public:
         while (window->isOpen() && !mScenes.empty()) {
             mInput.Poll(*window);
             if (!window->isOpen()) break;
+            const auto size = window->getSize();
+            if (size.x && size.y) window->setView(sf::View(sf::FloatRect({0, 0}, sf::Vector2f(size))));
             window->clear();
             mInFrame = true;
             tSceneReturn result;
