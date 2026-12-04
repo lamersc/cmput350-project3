@@ -101,6 +101,14 @@ public:
     }
 
     template <typename T>
+    T* TryGetComponent(EntityID entity) {
+        if constexpr ((std::is_same_v<T, Components> || ...)) {
+            if (IsValid(entity) && HasComponent<T>(entity)) return &GetComponent<T>(entity);
+        }
+        return nullptr;
+    }
+
+    template <typename T>
     ComponentStorage<T>& GetComponentStorage() {
         return std::get<ComponentStorage<T>>(mStorages);
     }

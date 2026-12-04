@@ -14,12 +14,12 @@ namespace ECSEngine {
 
 struct CameraComponent {
     Point2D position;  // [world coordinates] position in world coordinates
-    float worldUnitsPerPixel;
-    Rect hardExclusion;  // [screen coordinates] Area where the camera is not allowed to go
+    float worldUnitsPerPixel = 1.f;
+    Rect hardExclusion{};  // [screen coordinates] Area where the camera is not allowed to go
                          // (negative of this rect)
-    Rect softExclusion;  // [screen coordinates] Area where the camera is allowed to go (but will
+    Rect softExclusion{};  // [screen coordinates] Area where the camera is allowed to go (but will
                          // scroll out)
-    float speed;
+    float speed = 0.1f;
 };
 
 struct CameraFollower {
