@@ -1,23 +1,39 @@
 #pragma once
 
-#include <bitset>
-#include <unordered_map>
+// Codex additions for layers, parallax and frame animation. See ABOUT.TXT.
+#include <string>
+#include <vector>
 
 #include "MathUtil.h"
 #include "SpriteManager.h"
-#include <SFML/Graphics/Sprite.hpp>
-#include <SFML/Graphics/Texture.hpp>
 
 namespace ECSEngine {
 
-// The sprite rectangle is relative to the entity location in the world
-// This is only defined if an entity also has a LocationComponent.
-class SpriteComponent {
-public:
-    SpriteID textureID;
-    Rect bounds;
-    bool worldSpace;  // If false, this sprite is drawn in screen space instead of world space
-private:
+struct SpriteComponent {
+    SpriteID textureID = 0;
+    Rect bounds{};  // Relative to the entity location, in world units or screen pixels.
+    bool worldSpace = true;
+    int layer = 0;  // Lower layers draw first.
+    std::string shader{};
+    float parallax = 1.f;  // Fraction of camera travel applied in world space.
+};
+
+struct AnimationComponent {
+    std::vector<SpriteID> frames;
+    unsigned int ticksPerFrame = 1;
+    size_t frame = 0;
+    unsigned int elapsed = 0;
+
+    SpriteID NextSprite(SpriteID fallback) {
+        if (frames.empty()) return fallback;
+        frame %= frames.size();
+        const SpriteID sprite = frames[frame];
+        if (ticksPerFrame && ++elapsed >= ticksPerFrame) {
+            elapsed = 0;
+            frame = (frame + 1) % frames.size();
+        }
+        return sprite;
+    }
 };
 
 }  // namespace ECSEngine
