@@ -3,6 +3,7 @@
 // Codex implementation of the Project 3 scene interfaces. See ABOUT.TXT.
 #include "EntityManager.h"
 #include "FrameInput.h"
+#include "ShaderManager.h"
 #include "SoundManager.h"
 #include "SpriteManager.h"
 #include "SystemManager.h"
@@ -32,6 +33,7 @@ public:
     virtual EntityManager<Components...>& GetEntityManager() = 0;
     virtual SystemManager<Components...>& GetSystemManager() = 0;
     virtual WindowManager& GetWindowManager() = 0;
+    virtual ShaderManager& GetShaderManager() = 0;
     virtual SpriteManager& GetSpriteManager() = 0;
     virtual SoundManager& GetSoundManager() = 0;
     virtual tSceneReturn DoOneFrame(EngineView<Components...>* engine) = 0;
@@ -40,11 +42,13 @@ public:
 template <typename... Components>
 class ECSScene : public SceneView<Components...> {
 public:
-    explicit ECSScene(const WindowManager& window) : mWindowManager(window) {}
+    ECSScene(const WindowManager& window, std::shared_ptr<SpriteAtlas> atlas)
+        : mWindowManager(window), mSpriteManager(std::move(atlas)) {}
 
     EntityManager<Components...>& GetEntityManager() override { return mEntityManager; }
     SystemManager<Components...>& GetSystemManager() override { return mSystemManager; }
     WindowManager& GetWindowManager() override { return mWindowManager; }
+    ShaderManager& GetShaderManager() override { return mShaderManager; }
     SpriteManager& GetSpriteManager() override { return mSpriteManager; }
     SoundManager& GetSoundManager() override { return mSoundManager; }
 
@@ -56,6 +60,7 @@ private:
     WindowManager mWindowManager;
     EntityManager<Components...> mEntityManager;
     SpriteManager mSpriteManager;
+    ShaderManager mShaderManager;
     SoundManager mSoundManager;
     SystemManager<Components...> mSystemManager;
 };

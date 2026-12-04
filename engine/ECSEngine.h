@@ -17,7 +17,9 @@ public:
     ECSEngine& operator=(const ECSEngine&) = delete;
 
     ScenePtr GetScene() override { return mScenes.empty() ? nullptr : mScenes.back(); }
-    ScenePtr MakeScene() override { return std::make_shared<ECSScene<Components...>>(mWindowManager); }
+    ScenePtr MakeScene() override {
+        return std::make_shared<ECSScene<Components...>>(mWindowManager, mAtlas);
+    }
     WindowManager& GetWindowManager() override { return mWindowManager; }
     const FrameInput& GetInput() const override { return mInput; }
 
@@ -60,6 +62,7 @@ public:
 
 private:
     WindowManager mWindowManager;
+    std::shared_ptr<SpriteAtlas> mAtlas = std::make_shared<SpriteAtlas>();
     FrameInput mInput;
     std::vector<ScenePtr> mScenes, mNewScenes;
     bool mInFrame = false;
