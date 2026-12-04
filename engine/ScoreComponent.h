@@ -1,20 +1,20 @@
 #pragma once
 
-#include <unordered_map>
+#include <limits>
 
 #include "Entity.h"
-#include "MathUtil.h"
 #include "SpriteManager.h"
 
 namespace ECSEngine {
 
-// The sprite rectangle is relative to the entity location in the world
-// This is only defined if an entity also has a LocationComponent.
+// Project 2 digit display data, from hundreds to ones. See ABOUT.TXT.
 class ScoreComponent {
 public:
-    int score;
-    SpriteID digitTextureID[10];
-    EntityID digitID[3];
+    int score = 0;
+    SpriteID digitTextureID[10]{};
+    EntityID digitID[3]{std::numeric_limits<EntityID>::max(),
+                        std::numeric_limits<EntityID>::max(),
+                        std::numeric_limits<EntityID>::max()};
 
 private:
 };

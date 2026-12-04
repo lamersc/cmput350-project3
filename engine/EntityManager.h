@@ -65,8 +65,8 @@ public:
 
         if (!storage.mFreeList.empty()) {
             slot = storage.mFreeList.back();
-            storage.mFreeList.pop_back();
             storage.mStorage[slot] = std::move(component);
+            storage.mFreeList.pop_back();
             storage.mValid[slot] = true;
         } else {
             slot = storage.mStorage.size();
@@ -81,7 +81,11 @@ public:
         assert(HasComponent<T>(entity));
         size_t& slot = mComponentIndex[entity][TypeIndex<T>()];
         ComponentStorage<T>& storage = GetComponentStorage<T>();
-        if constexpr (std::is_default_constructible_v<T>) storage.mStorage[slot] = T{};
+        if constexpr (std::is_default_constructible_v<T>) {
+            storage.mStorage[slot] = T{};
+        } else {
+            [[maybe_unused]] T removed(std::move(storage.mStorage[slot]));
+        }
         storage.mValid[slot] = false;
         storage.mFreeList.push_back(slot);
         slot = kNullComponent;
