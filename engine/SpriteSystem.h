@@ -28,8 +28,7 @@ public:
         for (const auto& entity : entities) {
             EntityID id = entity.GetID();
             auto* sprite = entities.template TryGetComponent<SpriteComponent>(id);
-            if (sprite && entities.template HasComponent<LocationComponent>(id))
-                items.push_back({sprite->layer, id});
+            if (sprite) items.push_back({sprite->layer, id});
         }
         std::stable_sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
             return a.layer < b.layer;
@@ -39,15 +38,16 @@ public:
         sf::RenderStates states(&sprites.GetTexture());
         for (const auto& item : items) {
             const auto& sprite = entities.template GetComponent<SpriteComponent>(item.id);
-            const auto& loc = entities.template GetComponent<LocationComponent>(item.id).loc;
             SpriteID textureID = sprite.textureID;
             if (auto* animation = entities.template TryGetComponent<AnimationComponent>(item.id))
                 textureID = animation->NextSprite(textureID);
             const sf::Sprite& source = sprites.GetSprite(textureID);
 
             Rect bounds = sprite.bounds;
-            bounds.topLeft.x += loc.x;
-            bounds.topLeft.y += loc.y;
+            if (const auto* location = entities.template TryGetComponent<LocationComponent>(item.id)) {
+                bounds.topLeft.x += location->loc.x;
+                bounds.topLeft.y += location->loc.y;
+            }
             if (sprite.worldSpace) {
                 bounds.topLeft.x = camera.WorldToWindow(bounds.topLeft.x - origin.x * sprite.parallax);
                 bounds.topLeft.y = camera.WorldToWindow(bounds.topLeft.y - origin.y * sprite.parallax);

@@ -11,7 +11,7 @@ namespace ECSEngine {
 
 struct SpriteComponent {
     SpriteID textureID = 0;
-    Rect bounds{};  // Relative to the entity location, in world units or screen pixels.
+    Rect bounds{};  // Offset from the optional location, in world units or screen pixels.
     bool worldSpace = true;
     int layer = 0;  // Lower layers draw first.
     std::string shader{};

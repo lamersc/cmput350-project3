@@ -21,11 +21,7 @@ struct FrameInput {
                 window.close();
                 break;
             }
-            if (const auto* resize = event->getIf<sf::Event::Resized>()) {
-                if (resize->size.x && resize->size.y) {
-                    window.setView(sf::View(sf::FloatRect({0, 0}, sf::Vector2f(resize->size))));
-                }
-            } else if (event->is<sf::Event::FocusLost>()) {
+            if (event->is<sf::Event::FocusLost>()) {
                 keydown.reset();
             } else if (const auto* press = event->getIf<sf::Event::KeyPressed>()) {
                 SetKey(press->scancode, true);
