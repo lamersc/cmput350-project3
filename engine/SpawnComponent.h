@@ -1,23 +1,22 @@
 #pragma once
 
-#include <unordered_map>
+#include <limits>
+#include <string>
 
 #include "Entity.h"
-#include "MathUtil.h"
 #include "SpriteManager.h"
 
 namespace ECSEngine {
 
-// The sprite rectangle is relative to the entity location in the world
-// This is only defined if an entity also has a LocationComponent.
+// Project 2 frame-based spawn request data. See ABOUT.TXT.
 class SpawnComponent {
 public:
-    EntityID entityID;  // The entity that this spawn component is attached to
+    EntityID entityID = std::numeric_limits<EntityID>::max();  // Owner ID filled in the dispatched request.
     std::string spawnType;
-    SpriteID spawnTextureID;
-    int timeToNextSpawn;
-    int timeBetweenSpawns;  // in frames
-    int totalSpawns;
+    SpriteID spawnTextureID = std::numeric_limits<SpriteID>::max();
+    int timeToNextSpawn = 0;
+    int timeBetweenSpawns = 0;  // in frames
+    int totalSpawns = 0;
 
 private:
 };
