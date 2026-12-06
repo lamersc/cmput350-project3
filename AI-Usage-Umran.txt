@@ -1,0 +1,71 @@
+
+REFLECTION: AI-assisted code (Umran)
+Item 1: ShaderManager.h doc comment + deleted copy ops (AI log #4)
+  - What I asked for / what I got:
+  - Did it compile first try? (yes/no, what broke):
+  - What I changed myself and why:
+  - Can I explain every line? (what I'm unsure about):
+  - How I tested it and the result:
+Item 2: 1px atlas gutter (AI log #5), fill in once applied
+  - (same fields)
+Overall: quality, what the AI got wrong or missed, what I'd do differently:
+AI_LOG.txt: Umran, CMPUT 350 Project 3, tool: Claude
+
+[1] Dec 4, 2026. Prompt: my intro message (project context, AI policy, how-to-help
+    rules, my part = sprites/shaders, first step = design the SpriteManager atlas),
+    plus the Project 2 sprite files (pasted) and the Project 3 handout (pasted).
+    Used: atlas design (shelf packing, 1px gutter, key = path+rect, 2 triangles per
+    sprite). Where: design only, no code.
+
+[2] Dec 4, 2026. Prompt: "yeah i gave you the wrong files by accident its using a
+    different folder now" + template ShaderManager/SpriteManager/SpriteSystem/
+    components (pasted) + engine folder listing (pasted).
+    Used: review notes only (gutter, parallax math, shader uniforms, docs).
+
+[3] Dec 4, 2026. Prompt: "this is not my code its template code i was given, now
+    lets start doing my part of the work"
+    Used: ShaderManager design questions. Where: design only.
+
+[4] Dec 4, 2026. Prompt: "for the love of read the doc again and my situation is i
+    dont really have time to learn but i need you to give me the code part by part
+    and not the whole file i can fill those in the file and ill give you the full
+    thing to check and we make a log of ai-usage" + handout (pasted).
+    Used: ShaderManager.h doc comment and deleted copy operations.
+    Where: ShaderManager.h.
+
+[5] Dec 4, 2026. Prompt: "cpp was already written when i was working on it and i
+    only added the operation functions" + ShaderManager.h/.cpp (pasted).
+    Used: review fixes (doc comment wording, attribution comments).
+    Where: ShaderManager.h doc comment.
+    Also: kGutter snippet suggested, not yet applied. Update when you add it.
+
+[6] Dec 4, 2026. Prompt: "and 1 word give me the prompta and the number along with
+    a part for reflections"
+    Used: this log and the reflection template.
+
+[5] ... (keep your text, but replace the last line with:)
+    Also: kGutter snippet suggested, applied in log #10.
+
+[7] Dec 4, 2026. Prompt: "so what to write for shaders now or we go to sprites or
+    what files you need to see after i sent the tree ill be using wsl"
+    Used: file request list, WSL notes. Where: no code.
+
+[8] Dec 4, 2026. Prompt: pasted EntityManager/Scene/WindowManager.h/ECSEngine/
+    SystemManager/MathUtil/LocationComponent/EngineTest/CMakeLists (pasted).
+    Used: review findings; snippets suggested (atlas clear, shader uniform hook),
+    not yet applied. Where: SpriteManager.cpp / SpriteSystem.h.
+
+[9] Dec 4, 2026. Prompt: pasted WindowManager.cpp + "so didnt start much work on
+    sprites and shaders but please read the handout and tell me what to implement
+    first then make the logs and we can deal with the reflections later and maybe
+    we can group some of em"
+    Used: confirmation that parallax math is correct; implementation order.
+    Where: no code.
+
+[10] Dec 4, 2026. Prompt: pasted SpriteManager.cpp + "so lets start with that ...
+    correct those as we go and lets finish this as fast as we can"
+    Used: gutter (kGutter, packing lines) and transparent atlas clear.
+    Where: SpriteManager.cpp, SpriteAtlas::Register.
+
+[14] Dec 4, 2026. Prompt: pasted engine/CMakeLists.txt + "havnt built the stuff yet
+     nor did preset debug"

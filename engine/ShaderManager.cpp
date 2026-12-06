@@ -6,8 +6,7 @@
 
 namespace ECSEngine {
 
-void ShaderManager::RegisterShader(const std::string& shaderPath, const std::string& shaderName,
-                                   sf::Shader::Type stage) {
+void ShaderManager::RegisterShader(const std::string& shaderPath, const std::string& shaderName, sf::Shader::Type stage) {
     if (shaderName.empty()) throw std::invalid_argument("An empty name selects the default shader");
     sf::Shader loaded;
     if (!loaded.loadFromFile(shaderPath, stage))
