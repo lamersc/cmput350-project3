@@ -37,14 +37,11 @@ AI_LOG.txt: Umran, CMPUT 350 Project 3, tool: Claude
     only added the operation functions" + ShaderManager.h/.cpp (pasted).
     Used: review fixes (doc comment wording, attribution comments).
     Where: ShaderManager.h doc comment.
-    Also: kGutter snippet suggested, not yet applied. Update when you add it.
+    Also: kGutter snippet suggested, applied in log #10.
 
 [6] Dec 4, 2026. Prompt: "and 1 word give me the prompta and the number along with
     a part for reflections"
     Used: this log and the reflection template.
-
-[5] ... (keep your text, but replace the last line with:)
-    Also: kGutter snippet suggested, applied in log #10.
 
 [7] Dec 4, 2026. Prompt: "so what to write for shaders now or we go to sprites or
     what files you need to see after i sent the tree ill be using wsl"
@@ -67,5 +64,59 @@ AI_LOG.txt: Umran, CMPUT 350 Project 3, tool: Claude
     Used: gutter (kGutter, packing lines) and transparent atlas clear.
     Where: SpriteManager.cpp, SpriteAtlas::Register.
 
+[11] Dec 4, 2026. Prompt: "the game later needs to follow this so we need to make
+     sure of this" + minimal behavior spec + test main + SpriteManager.cpp (pasted).
+     Used: found that the mTexture.update line was lost in my edit wording; restored
+     it. Where: SpriteManager.cpp, SpriteAtlas::Register.
+
+[12] Dec 4, 2026. Prompt: pasted assets/platformer/engine listings + "and currently
+     for our game we decided to make a copy of geomatry dash but now we need to
+     finish the engine". Used: Geometry Dash notes (rotation, tiling, shaders,
+     pause drawing). Where: no code.
+
+[13] Dec 4, 2026. Prompt: pasted updated SpriteManager.cpp + "ok i am not able to
+     read all that due to my rush" + test main. Used: test main in EngineTest.cpp
+     with real asset path. Where: EngineTest.cpp.
+
 [14] Dec 4, 2026. Prompt: pasted engine/CMakeLists.txt + "havnt built the stuff yet
      nor did preset debug"
+     Used: build/run steps and WSL notes. Where: no code.
+
+[15] Dec 4, 2026. Prompt: pasted cmake --preset debug / build output.
+     Used: build/run steps. Where: no code.
+
+[16] Dec 4, 2026. Prompt: pasted git status + "i only worked on sprite and shaders
+     not all this". Used: line-ending diagnosis. Where: no code.
+
+[17] Dec 4, 2026. Prompt: pasted git restore --staged / git diff --stat output.
+     Used: autocrlf input suggestion. Where: no code.
+
+[18] Dec 4, 2026. Prompt: pasted git status --short output.
+     Used: commit steps. Where: no code.
+
+[19] Dec 4, 2026. Prompt: "i did edit that" (re: ShaderManager.cpp).
+     Used: attribution reminder. Where: no code.
+
+[20] Dec 4, 2026. Prompt: pasted git add . output + "i forgot to go to a new branch
+     how to undo this". Used: git switch -c steps. Where: no code.
+
+[21] Dec 4, 2026. Prompt: "now lets get back to working on sprites since i just
+     confirmed its the expecrted output and also a window appears then dissappers"
+     Used: shader hook snippet, applied (mTime, uniform binding, time step). Where: SpriteSystem.h.
+
+[22] Dec 4, 2026. Prompt: pasted edited SpriteSystem.h + AI_LOG.txt/reflection
+     template (pasted). Used: review of the shader hook edits, log corrections.
+     Where: SpriteSystem.h header comment (to be fixed).
+
+[23] Dec 4, 2026. Prompt: pasted corrected AI_LOG.txt + SpriteSystem.h with added
+     includes. Used: review; header comment wording; explicit-instantiation compile
+     check (EngineTest.cpp), once applied. Where: SpriteSystem.h header comment,
+     EngineTest.cpp.
+
+[24] Dec 4, 2026. Prompt: pasted cmake --build output + wrong path ./build/ECSTest
+     Used: correct path (build/engine/ECSTest); visual test snippet (EngineTest.cpp),
+     once applied. Where: EngineTest.cpp.
+
+[25] Dec 4, 2026. Prompt: pasted SpriteSystem.h + visual test main + "whats next we
+     dont have much time". Used: AnimationComponent playing flag (SpriteComponent.h),
+     pulse.frag (assets/shaders), once applied. Where: SpriteComponent.h, pulse.frag.

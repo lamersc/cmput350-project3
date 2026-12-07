@@ -6,6 +6,11 @@
 #include "Scene.h"
 #include "SpriteComponent.h"
 
+#include <vector>
+#include <SFML/Graphics/VertexArray.hpp>
+#include <SFML/Graphics/Shader.hpp>
+#include <SFML/Graphics/RenderStates.hpp>
+
 namespace ECSEngine {
 
 template <typename... Components>
@@ -55,15 +60,21 @@ public:
                 bounds.height = camera.WorldToWindow(bounds.height);
             }
 
-            const auto* shader = scene->GetShaderManager().GetShader(sprite.shader);
-            if (shader != states.shader && batch.getVertexCount()) {
-                window->draw(batch, states);
-                batch.clear();
+            // AI-ASSISTED (Claude): bind atlas + time uniform when the shader changes
+            sf::Shader* shader = scene->GetShaderManager().GetShader(sprite.shader);
+            if (shader != states.shader) {
+                if (batch.getVertexCount()) { window->draw(batch, states); batch.clear(); }
+                states.shader = shader;
+                if (shader) {
+                    shader->setUniform("texture", sf::Shader::CurrentTexture);
+                    shader->setUniform("time", mTime);
+                }
             }
-            states.shader = shader;
             AppendQuad(batch, bounds, source.getTextureRect(), source.getColor());
         }
         if (batch.getVertexCount()) window->draw(batch, states);
+
+        mTime += 1.f / 60.f;  // AI-ASSISTED (Claude): matches the fixed 1/60 dt
         return kContinue;
     }
 
@@ -85,6 +96,9 @@ private:
         batch.append(tr);
         batch.append(br);
     }
+
+    // AI-ASSISTED (Claude): running time passed to shaders as the "time" uniform
+    float mTime = 0.f;
 };
 
 }  // namespace ECSEngine
