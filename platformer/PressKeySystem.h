@@ -1,5 +1,19 @@
 #pragma once
 // AI-ASSISTED (Claude): "press a key to do X" system for menu/pause/end scenes
+/**
+ * Runs an action once each time a key goes from up to down.
+ *
+ * Usage: add it to a scene's SystemManager with the key and a callback, e.g.
+ *   PressKeySystem<COMPONENTS>(sf::Keyboard::Scancode::Space, [](auto* engine) {...});
+ *
+ * Behaviour:
+ *  - Fires on the press edge only (keydown now, not keydown last frame), so a
+ *    held key fires once and does not retrigger in the next scene.
+ *  - The callback receives the EngineView, so it can call AddScene/PopScene.
+ *    Those calls take effect at the end of the frame, not immediately.
+ *  - The key must be a real scancode; Scancode::Unknown trips an assert.
+ *  - Reads input only through engine->GetInput(); it never touches entities.
+ */
 #include <cassert>
 #include <functional>
 #include <SFML/Window/Keyboard.hpp>

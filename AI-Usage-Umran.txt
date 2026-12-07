@@ -224,3 +224,34 @@ AI_LOG.txt: Umran, CMPUT 350 Project 3, tool: Claude
 [49] Dec 7, 2026. Prompt: pasted main.cpp + build error ('SpriteID' was not declared
      in this scope). Used: corrected floor block with ECSEngine:: prefixes and 64px
      tiles (platformer/main.cpp), once applied. Where: platformer/main.cpp.
+
+[50] Dec 7, 2026. Prompt: pasted build/run output (Failed to load image ../assets/...).
+     Used: run with -path assets/, default path change. Where: platformer/main.cpp line
+     "std::string gResourcePath".
+
+[51] Dec 7, 2026. Prompt: pasted run output (assetsspritesheet-tiles-default.png, no
+     trailing slash). Used: trailing-slash normalization (platformer/main.cpp), once applied.
+     Where: platformer/main.cpp.
+
+[52] Dec 7, 2026. Prompt: "no 6 and 7 are plain grass tiles, im only using this to get
+     done with the scenes"
+     Used: AddTile helper, MakeMenuScene/MakeGameScene/MakePauseScene, new main body
+     (platformer/main.cpp), once applied. Where: platformer/main.cpp.
+
+[53] Dec 7, 2026. Prompt: pasted main.cpp + "how about showing were to delete from and
+     where to add and there are comments for the pieces". Used: edit map for the
+     scene builders (platformer/main.cpp), once applied. Where: platformer/main.cpp.
+
+[54] Dec 7, 2026. Prompt: "ok works as expected, so i can expect my team and i will get
+     some different sprite sheets"
+     Used: notes on adding sheets (atlas capacity, tile sizes, backgrounds, licensing).
+     Where: no code.
+
+[55] Dec 7, 2026. Prompt: "so whats next for the geometry dash game"
+     Used: ordered plan; AddTile returning EntityID, floor collision, player entity
+     (platformer/main.cpp), once applied. Where: platformer/main.cpp.
+
+[56] Dec 7, 2026. Prompt: "didnt past all that code add some docs to those please"
+     Used: documented PressKeySystem comment, AddTile (now returns EntityID), scene
+     builders, player + floor collision (platformer/main.cpp, PressKeySystem.h), once applied.
+     Where: platformer/main.cpp, platformer/PressKeySystem.h.

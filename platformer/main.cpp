@@ -22,6 +22,8 @@
 
 #include <iostream>
 #include "PressKeySystem.h"
+#include "AutoRunSystem.h"
+#include "FollowSystem.h"
 
 std::string gResourcePath = "assets/";
 #define COMPONENTS                                                                             \
@@ -40,9 +42,21 @@ using ScenePtr = View::ScenePtr;
 using ECSEngine::Rect;
 using ECSEngine::Point2D;
 
-// Adds one sprite-only entity from the tiles sheet (col,row on the 64px grid).
-static void AddTile(ECSEngine::SceneView<COMPONENTS>* s, int col, int row, float x, float y,
-                    float size = 64.f) {
+/**
+ * Creates a sprite entity from the tiles sheet and returns its ID.
+ *
+ * @param s    scene to add to. The sprite is registered in THIS scene's
+ *             SpriteManager, because SpriteIDs only work in the manager that
+ *             registered them. The atlas is shared, so a repeated region is
+ *             stored once.
+ * @param col,row  tile position on the sheet's 64 px grid, counted from 0.
+ * @param x,y  world position of the entity's top-left corner.
+ * @param size draw size in world units (the source tile is 64x64).
+ * @return the new entity, so callers can add more components.
+ * @throws std::runtime_error if the sheet fails to load (path built from gResourcePath).
+ */
+static ECSEngine::EntityID AddTile(ECSEngine::SceneView<COMPONENTS>* s, int col, int row,
+                                   float x, float y, float size = 64.f) {
     ECSEngine::SpriteID id = s->GetSpriteManager().RegisterTexture(
         gResourcePath + "spritesheet-tiles-default.png",
         Rect{{col * 64.f, row * 64.f}, 64.f, 64.f});
@@ -53,36 +67,75 @@ static void AddTile(ECSEngine::SceneView<COMPONENTS>* s, int col, int row, float
     sc.textureID = id;
     sc.bounds = Rect{{0, 0}, size, size};
     em.AddComponent(e, sc);
+    return e;
 }
 
+/**
+ * Pause scene. Draws only its own sprites (the engine renders just the top
+ * scene). Escape pops it, which resumes the scene underneath.
+ */
 static ScenePtr MakePauseScene(View* v) {
     auto s = v->MakeScene();
-    AddTile(s.get(), 14, 6, 448, 300, 128);  // placeholder marker, adjust to taste
+    AddTile(s.get(), 14, 6, 448, 300, 128);  // placeholder marker
     auto& sm = s->GetSystemManager();
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::PressKeySystem<COMPONENTS>>(
-        sf::Keyboard::Scancode::Escape, [](View* e) { e->PopScene(); }));  // resume
+        sf::Keyboard::Scancode::Escape, [](View* e) { e->PopScene(); }));
     return s;
 }
 
+/**
+ * Gameplay scene: a grass floor with static collision boxes and a player
+ * entity that falls under gravity (px/s^2, +y is down). System order matters:
+ * CollisionLate stores last frame's boxes, then input, gravity, movement,
+ * collision, score, camera, and drawing last. Escape pushes the pause scene.
+ */
 static ScenePtr MakeGameScene(View* v) {
     auto s = v->MakeScene();
-    for (int i = 0; i < 16; ++i) AddTile(s.get(), 6 + (i % 2), 3, i * 64.f, 600.f);  // grass floor
+    auto& em = s->GetEntityManager();
+
+    for (int i = 0; i < 16; ++i) {  // floor: static, so the player lands on it
+        ECSEngine::EntityID f = AddTile(s.get(), 6 + (i % 2), 3, i * 64.f, 600.f);
+        ECSEngine::CollisionComponent cc;
+        cc.staticEntity = 1;
+        cc.collisionBox = Rect{{0, 0}, 64.f, 64.f};
+        em.AddComponent(f, cc);
+    }
+
+    ECSEngine::EntityID p = AddTile(s.get(), 12, 2, 128.f, 200.f);  // player (face tile)
+    em.AddComponent(p, ECSEngine::MovementComponent{Point2D(0.f, 0.f)});
+    em.AddComponent(p, ECSEngine::GravityComponent(Point2D(0.f, 2000.f)));
+    ECSEngine::CollisionComponent pc;
+    pc.collisionBox = Rect{{0, 0}, 64.f, 64.f};
+    em.AddComponent(p, pc);
+
     auto& sm = s->GetSystemManager();
     sm.AddSystem(std::make_unique<ECSEngine::CollisionLateSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::InputSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::GravitySystem<COMPONENTS>>());
+
+    sm.AddSystem(std::make_unique<ECSEngine::AutoRunSystem<COMPONENTS>>(p, 300.f));
+
     sm.AddSystem(std::make_unique<ECSEngine::MovementSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
-    sm.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
+    
+    
+    //sm.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
+        sm.AddSystem(std::make_unique<ECSEngine::FollowSystem<COMPONENTS>>(p));
+    
+    
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::PressKeySystem<COMPONENTS>>(
-        sf::Keyboard::Scancode::Escape, [](View* e) { e->AddScene(MakePauseScene(e)); }));  // pause
+        sf::Keyboard::Scancode::Escape, [](View* e) { e->AddScene(MakePauseScene(e)); }));
     return s;
 }
 
+/**
+ * Menu scene. Space pops the menu and pushes a fresh game scene. Both calls
+ * are deferred to the end of the frame, so the game starts next frame.
+ */
 static ScenePtr MakeMenuScene(View* v) {
     auto s = v->MakeScene();
     AddTile(s.get(), 0, 0, 448, 300, 128);  // placeholder title block
@@ -90,8 +143,8 @@ static ScenePtr MakeMenuScene(View* v) {
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::PressKeySystem<COMPONENTS>>(
         sf::Keyboard::Scancode::Space, [](View* e) {
-            e->PopScene();                  // leave the menu
-            e->AddScene(MakeGameScene(e));  // start the game
+            e->PopScene();
+            e->AddScene(MakeGameScene(e));
         }));
     return s;
 }
