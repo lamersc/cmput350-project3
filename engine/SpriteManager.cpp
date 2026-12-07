@@ -1,4 +1,5 @@
 // Codex implementation of the course atlas and region registration. See ABOUT.TXT.
+
 #include "SpriteManager.h"
 
 #include <algorithm>
@@ -57,6 +58,7 @@ SpriteAtlas::Region SpriteAtlas::Register(const std::string& path, const Rect& s
         if (!mTexture.resize({side, side}))
             throw std::runtime_error("Failed to allocate sprite atlas");
         mTexture.update(sf::Image(sf::Vector2u{side, side}, sf::Color::Transparent));
+        mTexture.setSmooth(false);  // AI-ASSISTED (Claude): keep scaled pixel art crisp
     }
 
     // AI-ASSISTED (Claude): restored; copies this sprite's pixels into the atlas at (x, y)
