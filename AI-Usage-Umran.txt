@@ -255,3 +255,29 @@ AI_LOG.txt: Umran, CMPUT 350 Project 3, tool: Claude
      Used: documented PressKeySystem comment, AddTile (now returns EntityID), scene
      builders, player + floor collision (platformer/main.cpp, PressKeySystem.h), once applied.
      Where: platformer/main.cpp, platformer/PressKeySystem.h.
+
+[57] Dec 7, 2026. Prompt: "ya its all that"
+     Used: test checklist for the documented scene builders; request for Chris's input
+     and camera files. Where: no code.
+
+[58] Dec 7, 2026. Prompt: "ya i see the expected stuff"
+     Used: AutoRunSystem.h, FollowSystem, floor length change, once applied.
+     Where: platformer/AutoRunSystem.h, platformer/main.cpp.
+
+[59] Dec 7, 2026. Prompt: "which filw is piece 3 in"
+     Used: placement of FollowSystem (platformer/main.cpp or platformer/FollowSystem.h). Where: no new code.
+
+[60] Dec 7, 2026. Prompt: pasted main.cpp (AutoRunSystem wired, no FollowSystem yet).
+     Used: FollowSystem.h, main.cpp include + camera swap + floor length, once applied.
+     Where: platformer/FollowSystem.h, platformer/main.cpp.
+
+[61] Dec 7, 2026. Prompt: pasted team chat + "is there anything i can work on for the game that are not controls"
+     Used: task list, spike/death piece (DeathHandler), spritesheet advice. Where: platformer/main.cpp, once applied.
+
+[62] Dec 8, 2026. Prompt: "whats next"
+     Used: date correction (Dec 8), AddBgTile helper, parallax layers and shader
+     registration in MakeGameScene, once applied. Where: platformer/main.cpp.
+
+[63] Dec 8, 2026. Prompt: "ok next part of the code"
+     Used: ReachXSystem.h, MakeWinScene, level-end wiring (platformer/main.cpp), once applied.
+     Where: platformer/ReachXSystem.h, platformer/main.cpp.
