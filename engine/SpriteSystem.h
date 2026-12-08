@@ -10,6 +10,7 @@
 #include <SFML/Graphics/VertexArray.hpp>
 #include <SFML/Graphics/Shader.hpp>
 #include <SFML/Graphics/RenderStates.hpp>
+#include <SFML/Graphics/Transform.hpp>
 
 namespace ECSEngine {
 
@@ -70,7 +71,7 @@ public:
                     shader->setUniform("time", mTime);
                 }
             }
-            AppendQuad(batch, bounds, source.getTextureRect(), source.getColor());
+            AppendQuad(batch, bounds, source.getTextureRect(), source.getColor(), sprite.rotation);
         }
         if (batch.getVertexCount()) window->draw(batch, states);
 
@@ -80,15 +81,23 @@ public:
 
 private:
     static void AppendQuad(sf::VertexArray& batch, const Rect& bounds, const sf::IntRect& region,
-                           sf::Color color) {
+                           sf::Color color, sf::Angle rotation) {
         const sf::Vector2f pos{bounds.topLeft.x, bounds.topLeft.y};
         const sf::Vector2f end = pos + sf::Vector2f{bounds.width, bounds.height};
         const sf::Vector2f uv(region.position);
         const sf::Vector2f uvEnd = uv + sf::Vector2f(region.size);
-        const sf::Vertex tl{pos, color, uv};
-        const sf::Vertex tr{{end.x, pos.y}, color, {uvEnd.x, uv.y}};
-        const sf::Vertex bl{{pos.x, end.y}, color, {uv.x, uvEnd.y}};
-        const sf::Vertex br{end, color, uvEnd};
+        sf::Vertex tl{pos, color, uv};
+        sf::Vertex tr{{end.x, pos.y}, color, {uvEnd.x, uv.y}};
+        sf::Vertex bl{{pos.x, end.y}, color, {uv.x, uvEnd.y}};
+        sf::Vertex br{end, color, uvEnd};
+        if (rotation != sf::Angle::Zero) {
+            sf::Transform turn;
+            turn.rotate(rotation, (pos + end) / 2.f);
+            tl.position = turn.transformPoint(tl.position);
+            tr.position = turn.transformPoint(tr.position);
+            bl.position = turn.transformPoint(bl.position);
+            br.position = turn.transformPoint(br.position);
+        }
         batch.append(tl);
         batch.append(tr);
         batch.append(bl);

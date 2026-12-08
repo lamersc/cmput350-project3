@@ -9,11 +9,12 @@
 namespace ECSEngine {
 
 struct FrameInput {
-    std::bitset<sf::Keyboard::ScancodeCount> keydown, lastKeydown;
+    std::bitset<sf::Keyboard::ScancodeCount> keydown, lastKeydown, pressed;
     std::vector<sf::Event> events;
 
     void Poll(sf::RenderWindow& window) {
         lastKeydown = keydown;
+        pressed.reset();
         events.clear();
         while (auto event = window.pollEvent()) {
             events.push_back(*event);
@@ -23,6 +24,7 @@ struct FrameInput {
             }
             if (event->is<sf::Event::FocusLost>()) {
                 keydown.reset();
+                pressed.reset();
             } else if (const auto* press = event->getIf<sf::Event::KeyPressed>()) {
                 SetKey(press->scancode, true);
             } else if (const auto* release = event->getIf<sf::Event::KeyReleased>()) {
@@ -32,9 +34,11 @@ struct FrameInput {
     }
 
 private:
-    void SetKey(sf::Keyboard::Scancode code, bool pressed) {
+    void SetKey(sf::Keyboard::Scancode code, bool down) {
         const auto bit = static_cast<size_t>(code);
-        if (bit < keydown.size()) keydown.set(bit, pressed);
+        if (bit >= keydown.size()) return;
+        if (down && !keydown[bit]) pressed.set(bit);
+        keydown.set(bit, down);
     }
 };
 
