@@ -24,6 +24,7 @@ public:
     virtual void PopScene() = 0;
     virtual WindowManager& GetWindowManager() = 0;
     virtual const FrameInput& GetInput() const = 0;
+    // (ai disclosure): inherited from chatgpt optimization run
     // Only the last simulation tick of a frame draws to the window
     virtual bool IsRenderTick() const { return true; }
 };

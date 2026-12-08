@@ -125,6 +125,7 @@ struct DeathHandler : ECSEngine::DynamicContactHandler<COMPONENTS> {
 };
 
 // AI-ASSISTED (Claude): one 256x256 cell of the backgrounds sheet as a parallax sprite
+// (ai disclosure): inherited from chatgpt optimization run
 static void AddBackdrop(ECSEngine::SceneView<COMPONENTS>* s, int col, int row, float x, float y,
                         float w, float h, int layer, float parallax,
                         const std::string& shader = "", int trimTop = 0) {
@@ -184,6 +185,7 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
 
     // AI-ASSISTED (Claude): register shaders, build 3 parallax layers
     s->GetShaderManager().RegisterShader(gResourcePath + "shaders/pulse.frag", "pulse");
+    // (ai disclosure): inherited from chatgpt optimization run
     s->GetShaderManager().RegisterShader(gResourcePath + "shaders/hills.vert",
                                          gResourcePath + "shaders/hills.frag", "colorcycle", false);
     const auto& stage = Dash::kStages[stageIndex];
@@ -195,6 +197,7 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
 
     // AI-ASSISTED (Claude): 3 parallax hill layers, drawn 512x512 and raised so the
     // hill tops show above the floor (floor top is y = 600)
+    // (ai disclosure): inherited from chatgpt optimization run
     struct Art { int col, row, trimTop; };
     struct Hill { Art tile; float parallax, y; };
     // Skip the fully black rows above each silhouette

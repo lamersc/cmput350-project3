@@ -1,3 +1,4 @@
+// (ai disclosure): inherited from chatgpt optimization run
 uniform sampler2D texture;
 varying vec3 tint;
 

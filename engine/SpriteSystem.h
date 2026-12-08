@@ -23,6 +23,7 @@ public:
         return name;
     }
 
+    // (ai disclosure): inherited from chatgpt optimization run
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...>* scene) override {
         auto& entities = scene->GetEntityManager();
         auto& sprites = scene->GetSpriteManager();

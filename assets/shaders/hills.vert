@@ -1,3 +1,4 @@
+// (ai disclosure): inherited from chatgpt optimization run
 uniform float time;
 varying vec3 tint;
 

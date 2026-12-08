@@ -37,6 +37,7 @@ public:
     }
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...>* scene) override {
+        // (ai disclosure): inherited from chatgpt optimization run
         if (!engine || engine->IsRenderTick()) scene->GetWindowManager().GetWindow()->draw(mText);
         return kContinue;
     }

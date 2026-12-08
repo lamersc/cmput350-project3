@@ -29,6 +29,7 @@ public:
     void RegisterShader(const std::string& shaderPath, const std::string& shaderName,
                         sf::Shader::Type stage = sf::Shader::Type::Fragment);
 
+    // (ai disclosure): inherited from chatgpt optimization run
     // Set movesVertices to false when the vertex shader preserves ordinary sprite positions
     void RegisterShader(const std::string& vertexPath, const std::string& fragmentPath,
                         const std::string& shaderName, bool movesVertices = true);

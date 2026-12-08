@@ -11,9 +11,11 @@ void ShaderManager::RegisterShader(const std::string& shaderPath, const std::str
     sf::Shader loaded;
     if (!loaded.loadFromFile(shaderPath, stage))
         throw std::runtime_error("Failed to load shader: " + shaderPath);
+    // (ai disclosure): inherited from chatgpt optimization run
     mShaders.insert_or_assign(shaderName, Entry{std::move(loaded), stage != sf::Shader::Type::Fragment});
 }
 
+// (ai disclosure): inherited from chatgpt optimization run
 void ShaderManager::RegisterShader(const std::string& vertexPath, const std::string& fragmentPath,
                                    const std::string& shaderName, bool movesVertices) {
     if (shaderName.empty()) throw std::invalid_argument("An empty name selects the default shader");

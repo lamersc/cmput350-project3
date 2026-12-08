@@ -45,6 +45,7 @@ public:
         else if (!mScenes.empty()) mScenes.pop_back();
     }
 
+    // (ai disclosure): inherited from chatgpt optimization run
     void Run() {
         if (mInFrame) throw std::logic_error("Cannot nest the engine loop");
         auto window = mWindowManager.GetWindow();
