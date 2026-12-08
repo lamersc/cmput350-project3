@@ -11,12 +11,26 @@ void ShaderManager::RegisterShader(const std::string& shaderPath, const std::str
     sf::Shader loaded;
     if (!loaded.loadFromFile(shaderPath, stage))
         throw std::runtime_error("Failed to load shader: " + shaderPath);
-    mShaders.insert_or_assign(shaderName, std::move(loaded));
+    mShaders.insert_or_assign(shaderName, Entry{std::move(loaded), stage != sf::Shader::Type::Fragment});
+}
+
+void ShaderManager::RegisterShader(const std::string& vertexPath, const std::string& fragmentPath,
+                                   const std::string& shaderName, bool movesVertices) {
+    if (shaderName.empty()) throw std::invalid_argument("An empty name selects the default shader");
+    sf::Shader loaded;
+    if (!loaded.loadFromFile(vertexPath, fragmentPath))
+        throw std::runtime_error("Failed to load shaders: " + vertexPath + ", " + fragmentPath);
+    mShaders.insert_or_assign(shaderName, Entry{std::move(loaded), movesVertices});
 }
 
 sf::Shader* ShaderManager::GetShader(const std::string& shaderName) {
     auto it = mShaders.find(shaderName);
-    return it == mShaders.end() ? nullptr : &it->second;
+    return it == mShaders.end() ? nullptr : &it->second.shader;
+}
+
+bool ShaderManager::CanMoveVertices(const std::string& shaderName) const {
+    auto it = mShaders.find(shaderName);
+    return it != mShaders.end() && it->second.movesVertices;
 }
 
 }  // namespace ECSEngine

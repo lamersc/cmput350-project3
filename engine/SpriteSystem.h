@@ -5,6 +5,7 @@
 #include "LocationComponent.h"
 #include "Scene.h"
 #include "SpriteComponent.h"
+#include "Timing.h"
 
 #include <vector>
 #include <SFML/Graphics/VertexArray.hpp>
@@ -22,64 +23,88 @@ public:
         return name;
     }
 
-    tSystemReturn Run(EngineView<Components...>*, SceneView<Components...>* scene) override {
+    tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...>* scene) override {
         auto& entities = scene->GetEntityManager();
         auto& sprites = scene->GetSpriteManager();
+        auto& shaders = scene->GetShaderManager();
         auto& camera = scene->GetWindowManager();
         auto window = camera.GetWindow();
-        const Point2D origin = camera.WindowToWorld(Point2D{});
+        const bool render = !engine || engine->IsRenderTick();
+        const Point2D origin = render ? camera.WindowToWorld(Point2D{}) : Point2D{};
+        const auto view = window->getView().getInverseTransform().transformRect({{-1.f, -1.f}, {2.f, 2.f}});
 
-        struct Item { int layer; EntityID id; };
-        std::vector<Item> items;
+        mVisible.clear();
         for (const auto& entity : entities) {
             EntityID id = entity.GetID();
-            auto* sprite = entities.template TryGetComponent<SpriteComponent>(id);
-            if (sprite) items.push_back({sprite->layer, id});
-        }
-        std::stable_sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
-            return a.layer < b.layer;
-        });
-
-        sf::VertexArray batch(sf::PrimitiveType::Triangles);
-        sf::RenderStates states(&sprites.GetTexture());
-        for (const auto& item : items) {
-            const auto& sprite = entities.template GetComponent<SpriteComponent>(item.id);
-            SpriteID textureID = sprite.textureID;
-            if (auto* animation = entities.template TryGetComponent<AnimationComponent>(item.id))
+            const auto* sprite = entities.template TryGetComponent<SpriteComponent>(id);
+            if (!sprite) continue;
+            SpriteID textureID = sprite->textureID;
+            if (auto* animation = entities.template TryGetComponent<AnimationComponent>(id))
                 textureID = animation->NextSprite(textureID);
-            const sf::Sprite& source = sprites.GetSprite(textureID);
+            if (!render) continue;
 
-            Rect bounds = sprite.bounds;
-            if (const auto* location = entities.template TryGetComponent<LocationComponent>(item.id)) {
+            Rect bounds = sprite->bounds;
+            if (const auto* location = entities.template TryGetComponent<LocationComponent>(id)) {
                 bounds.topLeft.x += location->loc.x;
                 bounds.topLeft.y += location->loc.y;
             }
-            if (sprite.worldSpace) {
-                bounds.topLeft.x = camera.WorldToWindow(bounds.topLeft.x - origin.x * sprite.parallax);
-                bounds.topLeft.y = camera.WorldToWindow(bounds.topLeft.y - origin.y * sprite.parallax);
+            if (sprite->worldSpace) {
+                bounds.topLeft.x = camera.WorldToWindow(bounds.topLeft.x - origin.x * sprite->parallax);
+                bounds.topLeft.y = camera.WorldToWindow(bounds.topLeft.y - origin.y * sprite->parallax);
                 bounds.width = camera.WorldToWindow(bounds.width);
                 bounds.height = camera.WorldToWindow(bounds.height);
             }
 
+            sf::FloatRect box({bounds.topLeft.x, bounds.topLeft.y}, {bounds.width, bounds.height});
+            if (sprite->rotation != sf::Angle::Zero) {
+                sf::Transform turn;
+                turn.rotate(sprite->rotation, box.getCenter());
+                box = turn.transformRect(box);
+            }
+            if (!view.findIntersection(box) &&
+                (sprite->shader.empty() || !shaders.CanMoveVertices(sprite->shader))) continue;
+            mVisible.push_back({sprite, id, textureID, bounds});
+        }
+
+        std::sort(mVisible.begin(), mVisible.end(), [](const Item& a, const Item& b) {
+            if (a.sprite->layer != b.sprite->layer) return a.sprite->layer < b.sprite->layer;
+            return a.id < b.id;
+        });
+
+        mBatch.clear();
+        sf::RenderStates states(&sprites.GetTexture());
+        for (const auto& item : mVisible) {
+            const auto& sprite = *item.sprite;
+            const auto& source = sprites.GetSprite(item.textureID);
             // AI-ASSISTED (Claude): bind atlas + time uniform when the shader changes
-            sf::Shader* shader = scene->GetShaderManager().GetShader(sprite.shader);
+            sf::Shader* shader = shaders.GetShader(sprite.shader);
             if (shader != states.shader) {
-                if (batch.getVertexCount()) { window->draw(batch, states); batch.clear(); }
+                if (mBatch.getVertexCount()) { window->draw(mBatch, states); mBatch.clear(); }
                 states.shader = shader;
                 if (shader) {
                     shader->setUniform("texture", sf::Shader::CurrentTexture);
                     shader->setUniform("time", mTime);
                 }
             }
-            AppendQuad(batch, bounds, source.getTextureRect(), source.getColor(), sprite.rotation);
+            AppendQuad(mBatch, item.bounds, source.getTextureRect(), source.getColor(), sprite.rotation);
         }
-        if (batch.getVertexCount()) window->draw(batch, states);
+        if (mBatch.getVertexCount()) window->draw(mBatch, states);
 
-        mTime += 1.f / 60.f;  // AI-ASSISTED (Claude): matches the fixed 1/60 dt
+        mTime += kFixedDt;  // AI-ASSISTED (Claude): matches the fixed 1/60 dt
         return kContinue;
     }
 
 private:
+    struct Item {
+        const SpriteComponent* sprite;
+        EntityID id;
+        SpriteID textureID;
+        Rect bounds;
+    };
+
+    std::vector<Item> mVisible;
+    sf::VertexArray mBatch{sf::PrimitiveType::Triangles};
+
     static void AppendQuad(sf::VertexArray& batch, const Rect& bounds, const sf::IntRect& region,
                            sf::Color color, sf::Angle rotation) {
         const sf::Vector2f pos{bounds.topLeft.x, bounds.topLeft.y};

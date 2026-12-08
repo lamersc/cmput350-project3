@@ -127,16 +127,17 @@ struct DeathHandler : ECSEngine::DynamicContactHandler<COMPONENTS> {
 // AI-ASSISTED (Claude): one 256x256 cell of the backgrounds sheet as a parallax sprite
 static void AddBackdrop(ECSEngine::SceneView<COMPONENTS>* s, int col, int row, float x, float y,
                         float w, float h, int layer, float parallax,
-                        const std::string& shader = "") {
+                        const std::string& shader = "", int trimTop = 0) {
     ECSEngine::SpriteID id = s->GetSpriteManager().RegisterTexture(
         gResourcePath + "spritesheet-backgrounds-default.png",
-        Rect{{col * 256.f, row * 256.f}, 256.f, 256.f});
+        Rect{{col * 256.f, row * 256.f + trimTop}, 256.f, 256.f - trimTop});
     auto& em = s->GetEntityManager();
     ECSEngine::EntityID e = em.CreateEntity("backdrop");
-    em.AddComponent(e, ECSEngine::LocationComponent{Point2D(x, y)});
+    float skipped = h * trimTop / 256.f;
+    em.AddComponent(e, ECSEngine::LocationComponent{Point2D(x, y + skipped)});
     ECSEngine::SpriteComponent sc;
     sc.textureID = id;
-    sc.bounds = Rect{{0, 0}, w, h};
+    sc.bounds = Rect{{0, 0}, w, h - skipped};
     sc.layer = layer;
     sc.parallax = parallax;
     sc.shader = shader;
@@ -183,7 +184,8 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
 
     // AI-ASSISTED (Claude): register shaders, build 3 parallax layers
     s->GetShaderManager().RegisterShader(gResourcePath + "shaders/pulse.frag", "pulse");
-    s->GetShaderManager().RegisterShader(gResourcePath + "shaders/colorcycle.frag", "colorcycle");
+    s->GetShaderManager().RegisterShader(gResourcePath + "shaders/hills.vert",
+                                         gResourcePath + "shaders/hills.frag", "colorcycle", false);
     const auto& stage = Dash::kStages[stageIndex];
     const float kLevelEnd = stage.finishTile * 64.f;
     const int kFloorTiles = stage.finishTile + 16;
@@ -193,19 +195,22 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
 
     // AI-ASSISTED (Claude): 3 parallax hill layers, drawn 512x512 and raised so the
     // hill tops show above the floor (floor top is y = 600)
-    struct Hill { int col, row; float parallax; float y; };
-    const int nearArt[][2] = {{1, 3}, {2, 3}, {3, 1}, {2, 1}, {2, 0}, {3, 0}};
-    const Hill hills[3] = {{1, 3, 0.2f, 60.f},    // far: slowest, highest
-                           {1, 1, 0.5f, 140.f},   // middle
-                           {nearArt[stageIndex][0], nearArt[stageIndex][1], 0.8f, 220.f}};  // near: fastest, lowest
+    struct Art { int col, row, trimTop; };
+    struct Hill { Art tile; float parallax, y; };
+    // Skip the fully black rows above each silhouette
+    const Art nearArt[] = {{1, 3, 114}, {2, 3, 114}, {3, 1, 79},
+                           {2, 1, 80}, {2, 0, 85}, {3, 0, 85}};
+    const Hill hills[3] = {{{1, 3, 114}, 0.2f, 60.f},    // far: slowest, highest
+                           {{1, 1, 80}, 0.5f, 140.f},    // middle
+                           {nearArt[stageIndex], 0.8f, 220.f}};  // near: fastest, lowest
     const float kHillSize = 512.f;
     for (int layer = 0; layer < 3; ++layer) {
         // enough strips to cover the camera's travel on this layer
         int count = int((kLevelEnd * hills[layer].parallax + 1100.f) / kHillSize) + 1;
         for (int i = 0; i < count; ++i) {
-            AddBackdrop(s.get(), hills[layer].col, hills[layer].row, i * kHillSize,
+            AddBackdrop(s.get(), hills[layer].tile.col, hills[layer].tile.row, i * kHillSize,
                 hills[layer].y, kHillSize, kHillSize, layer - 3,
-                hills[layer].parallax, "colorcycle");
+                hills[layer].parallax, "colorcycle", hills[layer].tile.trimTop);
         }
     }
 

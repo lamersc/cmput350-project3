@@ -28,13 +28,21 @@ public:
      */
     void RegisterShader(const std::string& shaderPath, const std::string& shaderName,
                         sf::Shader::Type stage = sf::Shader::Type::Fragment);
-    
 
+    // Set movesVertices to false when the vertex shader preserves ordinary sprite positions
+    void RegisterShader(const std::string& vertexPath, const std::string& fragmentPath,
+                        const std::string& shaderName, bool movesVertices = true);
     /** Returns the shader, or nullptr if the name is unknown. Empty name = "no shader". */
     sf::Shader* GetShader(const std::string& shaderName);
 
+    bool CanMoveVertices(const std::string& shaderName) const;
+
 private:
-    std::unordered_map<std::string, sf::Shader> mShaders;
+    struct Entry {
+        sf::Shader shader;
+        bool movesVertices;
+    };
+    std::unordered_map<std::string, Entry> mShaders;
 };
 
 }  // namespace ECSEngine

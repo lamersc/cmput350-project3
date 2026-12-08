@@ -36,8 +36,8 @@ public:
         return name;
     }
 
-    tSystemReturn Run(EngineView<Components...>*, SceneView<Components...>* scene) override {
-        scene->GetWindowManager().GetWindow()->draw(mText);
+    tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...>* scene) override {
+        if (!engine || engine->IsRenderTick()) scene->GetWindowManager().GetWindow()->draw(mText);
         return kContinue;
     }
 
