@@ -24,6 +24,8 @@ public:
     TextSystem(const std::string& fontPath, const std::string& message, unsigned size,
                float centerX, float y)
         : mFont(LoadFont(fontPath)), mText(mFont, message, size) {
+        mText.setOutlineColor(sf::Color::Black);
+        mText.setOutlineThickness(2.f);
         const sf::FloatRect b = mText.getLocalBounds();
         mText.setOrigin({b.position.x + b.size.x / 2.f, 0.f});  // origin = middle of the text
         mText.setPosition({centerX, y});

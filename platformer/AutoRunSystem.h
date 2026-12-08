@@ -3,6 +3,8 @@
 #include "Scene.h"
 #include "LocationComponent.h"
 #include "CollisionComponent.h"
+#include "SpriteComponent.h"
+#include "Timing.h"
 
 namespace ECSEngine {
 
@@ -28,6 +30,12 @@ public:
         auto* movement = em.template TryGetComponent<MovementComponent>(mTarget);
         if (!movement) return kContinue;
         movement->velocity.x = mSpeed;
+        auto* sprite = em.template TryGetComponent<SpriteComponent>(mTarget);
+        if (sprite && sprite->bounds.width > 0.f) {
+            const float radius = sprite->bounds.width / 2.f;
+            const auto turn = sf::radians(mSpeed * kFixedDt / radius);
+            sprite->rotation = (sprite->rotation + turn).wrapUnsigned();
+        }
         const auto* collision = em.template TryGetComponent<CollisionComponent>(mTarget);
         if (collision && collision->onGround &&
             engine->GetInput().pressed[static_cast<size_t>(sf::Keyboard::Scancode::Space)]) {

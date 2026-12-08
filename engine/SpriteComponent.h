@@ -3,6 +3,7 @@
 // Codex additions for layers, parallax and frame animation. See ABOUT.TXT.
 #include <string>
 #include <vector>
+#include <SFML/System/Angle.hpp>
 
 #include "MathUtil.h"
 #include "SpriteManager.h"
@@ -16,6 +17,7 @@ struct SpriteComponent {
     int layer = 0;  // Lower layers draw first.
     std::string shader{};
     float parallax = 1.f;  // Fraction of camera travel applied in world space.
+    sf::Angle rotation{};
 };
 
 struct AnimationComponent {
