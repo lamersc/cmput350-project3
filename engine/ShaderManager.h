@@ -7,10 +7,30 @@
 
 namespace ECSEngine {
 
+/**
+ * Loads shaders by name and owns them.
+ * Lifetime: a sf::Shader* from GetShader stays valid until the manager is
+ * destroyed (unordered_map never moves its elements). Registering an existing
+ * name replaces the shader in place. Not copyable. Relative paths resolve
+ * from the working directory.
+ */
 class ShaderManager {
 public:
+    ShaderManager() = default;
+    ~ShaderManager() = default;
+    ShaderManager(const ShaderManager&) = delete;
+    ShaderManager& operator=(const ShaderManager&) = delete;
+
+    /**
+     * Loads a shader of the given stage (fragment by default) under shaderName.
+     * @throws std::invalid_argument if shaderName is empty (reserved for "no shader").
+     * @throws std::runtime_error if the file fails to load or compile.
+     */
     void RegisterShader(const std::string& shaderPath, const std::string& shaderName,
                         sf::Shader::Type stage = sf::Shader::Type::Fragment);
+    
+
+    /** Returns the shader, or nullptr if the name is unknown. Empty name = "no shader". */
     sf::Shader* GetShader(const std::string& shaderName);
 
 private:

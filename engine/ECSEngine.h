@@ -36,7 +36,7 @@ public:
         (mInFrame ? mNewScenes : mScenes).push_back(std::move(scene));
     }
     void PopScene() override {
-        if (mInFrame) mPopRequested = true;
+        if (mInFrame) ++mPopRequests;
         else if (!mScenes.empty()) mScenes.pop_back();
     }
 
@@ -56,14 +56,18 @@ public:
                 result = mScenes.back()->DoOneFrame(this);
             } catch (...) {
                 mInFrame = false;
-                mPopRequested = false;
+                mPopRequests = 0;
                 mNewScenes.clear();
                 throw;
             }
             mInFrame = false;
             if (window->isOpen()) window->display();
-            if (result == kSceneDone || mPopRequested) mScenes.pop_back();
-            mPopRequested = false;
+            if (result == kSceneDone) ++mPopRequests;
+            while (mPopRequests > 0 && !mScenes.empty()) {
+                mScenes.pop_back();
+                --mPopRequests;
+            }
+            mPopRequests = 0;
             mScenes.insert(mScenes.end(), mNewScenes.begin(), mNewScenes.end());
             mNewScenes.clear();
         }
@@ -75,7 +79,7 @@ private:
     FrameInput mInput;
     std::vector<ScenePtr> mScenes, mNewScenes;
     bool mInFrame = false;
-    bool mPopRequested = false;
+        int mPopRequests = 0;  // AI-ASSISTED (Claude): pops requested this frame (was a bool)
 };
 
 }  // namespace ECSEngine

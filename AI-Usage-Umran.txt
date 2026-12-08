@@ -1,0 +1,294 @@
+
+REFLECTION: AI-assisted code (Umran)
+Item 1: ShaderManager.h doc comment + deleted copy ops (AI log #4)
+  - What I asked for / what I got:
+  - Did it compile first try? (yes/no, what broke):
+  - What I changed myself and why:
+  - Can I explain every line? (what I'm unsure about):
+  - How I tested it and the result:
+Item 2: 1px atlas gutter (AI log #5), fill in once applied
+  - (same fields)
+Overall: quality, what the AI got wrong or missed, what I'd do differently:
+AI_LOG.txt: Umran, CMPUT 350 Project 3, tool: Claude
+
+[1] Dec 6, 2026. Prompt: my intro message (project context, AI policy, how-to-help
+    rules, my part = sprites/shaders, first step = design the SpriteManager atlas),
+    plus the Project 2 sprite files (pasted) and the Project 3 handout (pasted).
+    Used: atlas design (shelf packing, 1px gutter, key = path+rect, 2 triangles per
+    sprite). Where: design only, no code.
+
+[2] Dec 6, 2026. Prompt: "yeah i gave you the wrong files by accident its using a
+    different folder now" + template ShaderManager/SpriteManager/SpriteSystem/
+    components (pasted) + engine folder listing (pasted).
+    Used: review notes only (gutter, parallax math, shader uniforms, docs).
+
+[3] Dec 6, 2026. Prompt: "this is not my code its template code i was given, now
+    lets start doing my part of the work"
+    Used: ShaderManager design questions. Where: design only.
+
+[4] Dec 6, 2026. Prompt: "for the love of read the doc again and my situation is i
+    dont really have time to learn but i need you to give me the code part by part
+    and not the whole file i can fill those in the file and ill give you the full
+    thing to check and we make a log of ai-usage" + handout (pasted).
+    Used: ShaderManager.h doc comment and deleted copy operations.
+    Where: ShaderManager.h.
+
+[5] Dec 6, 2026. Prompt: "cpp was already written when i was working on it and i
+    only added the operation functions" + ShaderManager.h/.cpp (pasted).
+    Used: review fixes (doc comment wording, attribution comments).
+    Where: ShaderManager.h doc comment.
+    Also: kGutter snippet suggested, applied in log #10.
+
+[6] Dec 6, 2026. Prompt: "and 1 word give me the prompta and the number along with
+    a part for reflections"
+    Used: this log and the reflection template.
+
+[7] Dec 6, 2026. Prompt: "so what to write for shaders now or we go to sprites or
+    what files you need to see after i sent the tree ill be using wsl"
+    Used: file request list, WSL notes. Where: no code.
+
+[8] Dec 6, 2026. Prompt: pasted EntityManager/Scene/WindowManager.h/ECSEngine/
+    SystemManager/MathUtil/LocationComponent/EngineTest/CMakeLists (pasted).
+    Used: review findings; snippets suggested (atlas clear, shader uniform hook),
+    not yet applied. Where: SpriteManager.cpp / SpriteSystem.h.
+
+[9] Dec 6, 2026. Prompt: pasted WindowManager.cpp + "so didnt start much work on
+    sprites and shaders but please read the handout and tell me what to implement
+    first then make the logs and we can deal with the reflections later and maybe
+    we can group some of em"
+    Used: confirmation that parallax math is correct; implementation order.
+    Where: no code.
+
+[10] Dec 6, 2026. Prompt: pasted SpriteManager.cpp + "so lets start with that ...
+    correct those as we go and lets finish this as fast as we can"
+    Used: gutter (kGutter, packing lines) and transparent atlas clear.
+    Where: SpriteManager.cpp, SpriteAtlas::Register.
+
+[11] Dec 6, 2026. Prompt: "the game later needs to follow this so we need to make
+     sure of this" + minimal behavior spec + test main + SpriteManager.cpp (pasted).
+     Used: found that the mTexture.update line was lost in my edit wording; restored
+     it. Where: SpriteManager.cpp, SpriteAtlas::Register.
+
+[12] Dec 6, 2026. Prompt: pasted assets/platformer/engine listings + "and currently
+     for our game we decided to make a copy of geomatry dash but now we need to
+     finish the engine". Used: Geometry Dash notes (rotation, tiling, shaders,
+     pause drawing). Where: no code.
+
+[13] Dec 6, 2026. Prompt: pasted updated SpriteManager.cpp + "ok i am not able to
+     read all that due to my rush" + test main. Used: test main in EngineTest.cpp
+     with real asset path. Where: EngineTest.cpp.
+
+[14] Dec 6, 2026. Prompt: pasted engine/CMakeLists.txt + "havnt built the stuff yet
+     nor did preset debug"
+     Used: build/run steps and WSL notes. Where: no code.
+
+[15] Dec 6, 2026. Prompt: pasted cmake --preset debug / build output.
+     Used: build/run steps. Where: no code.
+
+[16] Dec 6, 2026. Prompt: pasted git status + "i only worked on sprite and shaders
+     not all this". Used: line-ending diagnosis. Where: no code.
+
+[17] Dec 6, 2026. Prompt: pasted git restore --staged / git diff --stat output.
+     Used: autocrlf input suggestion. Where: no code.
+
+[18] Dec 6, 2026. Prompt: pasted git status --short output.
+     Used: commit steps. Where: no code.
+
+[19] Dec 6, 2026. Prompt: "i did edit that" (re: ShaderManager.cpp).
+     Used: attribution reminder. Where: no code.
+
+[20] Dec 6, 2026. Prompt: pasted git add . output + "i forgot to go to a new branch
+     how to undo this". Used: git switch -c steps. Where: no code.
+
+[21] Dec 6, 2026. Prompt: "now lets get back to working on sprites since i just
+     confirmed its the expecrted output and also a window appears then dissappers"
+     Used: shader hook snippet, applied (mTime, uniform binding, time step). Where: SpriteSystem.h.
+
+[22] Dec 6, 2026. Prompt: pasted edited SpriteSystem.h + AI_LOG.txt/reflection
+     template (pasted). Used: review of the shader hook edits, log corrections.
+     Where: SpriteSystem.h header comment (to be fixed).
+
+[23] Dec 6, 2026. Prompt: pasted corrected AI_LOG.txt + SpriteSystem.h with added
+     includes. Used: review; header comment wording; explicit-instantiation compile
+     check (EngineTest.cpp), once applied. Where: SpriteSystem.h header comment,
+     EngineTest.cpp.
+
+[24] Dec 6, 2026. Prompt: pasted cmake --build output + wrong path ./build/ECSTest
+     Used: correct path (build/engine/ECSTest); visual test snippet (EngineTest.cpp),
+     once applied. Where: EngineTest.cpp.
+
+[25] Dec 6, 2026. Prompt: pasted SpriteSystem.h + visual test main + "whats next we
+     dont have much time". Used: AnimationComponent playing flag (SpriteComponent.h),
+     pulse.frag (assets/shaders), once applied. Where: SpriteComponent.h, pulse.frag.
+
+[26] Dec 6, 2026. Prompt: pasted git add . output + AI_LOG + SpriteComponent.h
+     (playing flag applied) + pulse.frag. Used: header comment fix; shader test
+     snippet (EngineTest.cpp); colorcycle.frag. Where: SpriteComponent.h comment,
+     EngineTest.cpp, assets/shaders/colorcycle.frag.
+
+[27] Dec 6, 2026. Prompt: pasted SpriteSystem.h/SpriteComponent.h/shaders/test main +
+     "ok so its pulsating, i added the color cycle stuff and now the sprite pulses
+     well at least a part of the sprite". Used: diagnosis (crop from 32x32 source
+     rect, not a shader bug); colorcycle test steps. Where: no code.
+
+[28] Dec 6, 2026. Prompt: "so next steps to finish sprites and shaders"
+     Used: prioritized checklist; date correction (Dec 6 vs Dec 4). Where: no code.
+
+[29] Dec 6, 2026. Prompt: "i did the shaders whats the remining code"
+     Used: setSmooth(false) line (SpriteManager.cpp), lifetime doc comment
+     (SpriteManager.h), SpriteSystem integration harness (EngineTest.cpp), once applied.
+
+[30] Dec 6, 2026. Prompt: pasted SpriteManager.cpp (doc comment + setSmooth) and
+     ShaderManager.h + "not removing the codex stuff its from the template and my
+     teammate". Used: advice to move the doc comment to SpriteManager.h; updated
+     ShaderManager.h doc comments, once applied. Where: SpriteManager.h, ShaderManager.h.
+
+[31] Dec 7, 2026. Prompt: "so whats next in the handout for shaders and sprites i
+     need to finish this fast"
+     Used: status table vs handout, ordered checklist, date correction (Dec 7).
+     Where: no code.
+
+[32] Dec 7, 2026. Prompt: pasted EngineTest.cpp (integration harness applied).
+     Used: likely compile-error note (ambiguous ECSEngine name) and expected-behaviour
+     checklist. Where: EngineTest.cpp (harness from log #29, now applied).
+
+[33] Dec 7, 2026. Prompt: pasted build error "reference to 'ECSEngine' is ambiguous".
+     Used: ::ECSEngine::ECSEngine alias fix (EngineTest.cpp), once applied.
+     Where: EngineTest.cpp line 11.
+
+[34] Dec 7, 2026. Prompt: "all that happens and after some time the 3rd row dissappears"
+     Used: explanation (finite tiles: 40 x 80 units; parallax 1.0 row runs out
+     first); advice for game backgrounds. Where: no code.
+
+[35] Dec 7, 2026. Prompt: "so now is the engine finished"
+     Used: status assessment of what is verified vs not. Where: no code.
+
+[36] Dec 7, 2026. Prompt: "those have been done by chris we split the work in half,
+     i took sprites and shaders, he took the scenes and the ecs edit"
+     Used: merge/build checklist, remaining paperwork list. Where: no code.
+
+[37] Dec 7, 2026. Prompt: "i see it works but now can we start on the game well we were
+     thinking of something along the lines of geometry dash"
+     Used: Geometry Dash design, build order, notes on culling and rotation. Where: no code.
+
+[38] Dec 7, 2026. Prompt: pasted ECSTest output + engine tree + "what files you need for
+     me to at least start the stuff, cris said hed take controls so how about we do 2
+     of 3/4 scenes ... is it better to make a new folder for this"
+     Used: file request list, folder advice (platformer/), reminder of 3 required
+     scenes. Where: no code.
+
+[39] Dec 7, 2026. Prompt: "we do have a platformer file, we can just use that file while
+     renaming the old file"
+     Used: git mv steps, CMake caution, first-slice file list. Where: no code.
+
+[40] Dec 7, 2026. Prompt: pasted Keyboard.h, CollisionSystem.h, Scene.h, ECSEngine.h,
+     FrameInput.h, Component.h, platformer CMake and main.cpp, collision/movement/gravity
+     files. Used: findings (AnimationComponent missing from COMPONENTS, collision
+     usage for Geometry Dash); PressKeySystem.h, once applied. Where: platformer/PressKeySystem.h.
+
+[41] Dec 7, 2026. Prompt: "so where to start making it"
+     Used: setup steps (branch, git mv), minimal main.cpp using PressKeySystem, step order.
+     Where: platformer/main.cpp, platformer/PressKeySystem.h, once applied.
+
+[42] Dec 7, 2026. Prompt: "changing decision we use main.cpp instead, i copied the
+     template to another file if anything goes wrong"
+     Used: CMake caution about the backup file, ownership check with Chris, build/run
+     steps for the minimal main. Where: platformer/main.cpp, once applied.
+
+[43] Dec 7, 2026. Prompt: pasted PressKeySystem.h and the old Project 2 main.cpp.
+     Used: confirmation of PressKeySystem.h, extra includes, minimal main.cpp (to be applied).
+     Where: platformer/PressKeySystem.h, platformer/main.cpp.
+
+[44] Dec 7, 2026. Prompt: "cant i use the main"
+     Used: three edits to the existing main.cpp (includes, AnimationComponent in
+     COMPONENTS, temporary PressKeySystem test), asset-path note. Where: platformer/main.cpp, once applied.
+
+[45] Dec 7, 2026. Prompt: pasted main.cpp (with PressKeySystem test) + "assets is a
+     folder at the repo root ... so can my teammate work on controls using that file"
+     Used: shared-file workflow advice, asset-path note. Where: no code.
+
+[46] Dec 7, 2026. Prompt: "better to do this -path assets/, the test was as you said,
+     now what do i mke what library can i use for a spritesheet"
+     Used: advice to use the existing SpriteManager (no library), GridRect helper
+     (platformer/Sprites.h), once applied. Where: platformer/Sprites.h.
+
+[47] Dec 7, 2026. Prompt: "didnt do any of that actually how will i start even making
+     the game now, so we can finish by tueesday"
+     Used: floor-row snippet (platformer/main.cpp), prioritized plan to Dec 8.
+     Where: platformer/main.cpp, once applied.
+
+[48] Dec 7, 2026. Prompt: uploaded spritesheet-tiles-default.png image ("this is default").
+     Used: tile size finding (64 px grid, not 32), approximate tile map, floor
+     verification snippet (platformer/main.cpp), once applied. Where: platformer/main.cpp.
+
+[49] Dec 7, 2026. Prompt: pasted main.cpp + build error ('SpriteID' was not declared
+     in this scope). Used: corrected floor block with ECSEngine:: prefixes and 64px
+     tiles (platformer/main.cpp), once applied. Where: platformer/main.cpp.
+
+[50] Dec 7, 2026. Prompt: pasted build/run output (Failed to load image ../assets/...).
+     Used: run with -path assets/, default path change. Where: platformer/main.cpp line
+     "std::string gResourcePath".
+
+[51] Dec 7, 2026. Prompt: pasted run output (assetsspritesheet-tiles-default.png, no
+     trailing slash). Used: trailing-slash normalization (platformer/main.cpp), once applied.
+     Where: platformer/main.cpp.
+
+[52] Dec 7, 2026. Prompt: "no 6 and 7 are plain grass tiles, im only using this to get
+     done with the scenes"
+     Used: AddTile helper, MakeMenuScene/MakeGameScene/MakePauseScene, new main body
+     (platformer/main.cpp), once applied. Where: platformer/main.cpp.
+
+[53] Dec 7, 2026. Prompt: pasted main.cpp + "how about showing were to delete from and
+     where to add and there are comments for the pieces". Used: edit map for the
+     scene builders (platformer/main.cpp), once applied. Where: platformer/main.cpp.
+
+[54] Dec 7, 2026. Prompt: "ok works as expected, so i can expect my team and i will get
+     some different sprite sheets"
+     Used: notes on adding sheets (atlas capacity, tile sizes, backgrounds, licensing).
+     Where: no code.
+
+[55] Dec 7, 2026. Prompt: "so whats next for the geometry dash game"
+     Used: ordered plan; AddTile returning EntityID, floor collision, player entity
+     (platformer/main.cpp), once applied. Where: platformer/main.cpp.
+
+[56] Dec 7, 2026. Prompt: "didnt past all that code add some docs to those please"
+     Used: documented PressKeySystem comment, AddTile (now returns EntityID), scene
+     builders, player + floor collision (platformer/main.cpp, PressKeySystem.h), once applied.
+     Where: platformer/main.cpp, platformer/PressKeySystem.h.
+
+[57] Dec 7, 2026. Prompt: "ya its all that"
+     Used: test checklist for the documented scene builders; request for Chris's input
+     and camera files. Where: no code.
+
+[58] Dec 7, 2026. Prompt: "ya i see the expected stuff"
+     Used: AutoRunSystem.h, FollowSystem, floor length change, once applied.
+     Where: platformer/AutoRunSystem.h, platformer/main.cpp.
+
+[59] Dec 7, 2026. Prompt: "which filw is piece 3 in"
+     Used: placement of FollowSystem (platformer/main.cpp or platformer/FollowSystem.h). Where: no new code.
+
+[60] Dec 7, 2026. Prompt: pasted main.cpp (AutoRunSystem wired, no FollowSystem yet).
+     Used: FollowSystem.h, main.cpp include + camera swap + floor length, once applied.
+     Where: platformer/FollowSystem.h, platformer/main.cpp.
+
+[61] Dec 7, 2026. Prompt: pasted team chat + "is there anything i can work on for the game that are not controls"
+     Used: task list, spike/death piece (DeathHandler), spritesheet advice. Where: platformer/main.cpp, once applied.
+
+[62] Dec 8, 2026. Prompt: "whats next"
+     Used: date correction (Dec 8), AddBgTile helper, parallax layers and shader
+     registration in MakeGameScene, once applied. Where: platformer/main.cpp.
+
+[63] Dec 8, 2026. Prompt: "ok next part of the code"
+     Used: ReachXSystem.h, MakeWinScene, level-end wiring (platformer/main.cpp), once applied.
+     Where: platformer/ReachXSystem.h, platformer/main.cpp.
+
+[64] Dec 8, 2026. Prompt: uploaded spritesheet-tiles-default.png + pasted main.cpp,
+     AI_LOG/reflection template and Project 3 handout, "so i need to finish this by
+     5 hopefully my teammate is taking the controls so i need to finish the game".
+     Used: remaining-work plan; kFloorTiles/kLevelEnd constants, floor loop limit,
+     spike pattern loop, ReachXSystem level-end change, background loop to 200 tiles,
+     EXIT tile (10, 12) in MakeWinScene, once applied. Where: platformer/main.cpp.
+
+[65] Dec 8, 2026. Prompt: pasted AI_LOG/reflection template + "give me entries as well
+     but also do you need other files so that we can make the game and the level proper".
+     Used: log entries #64 and #65, file request list. Where: no code.

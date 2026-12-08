@@ -24,11 +24,14 @@ struct AnimationComponent {
     size_t frame = 0;
     unsigned int elapsed = 0;
 
+    // AI-ASSISTED (Claude): when false, the sprite holds its current frame
+    bool playing = true;
+
     SpriteID NextSprite(SpriteID fallback) {
         if (frames.empty()) return fallback;
         frame %= frames.size();
         const SpriteID sprite = frames[frame];
-        if (ticksPerFrame && ++elapsed >= ticksPerFrame) {
+        if (playing && ticksPerFrame && ++elapsed >= ticksPerFrame) {
             elapsed = 0;
             frame = (frame + 1) % frames.size();
         }

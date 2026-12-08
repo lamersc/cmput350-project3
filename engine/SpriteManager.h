@@ -38,6 +38,18 @@ private:
     std::map<RegionKey, Region> mRegions;
 };
 
+
+// AI-ASSISTED (Claude): lifetime documentation
+/**
+ * Registers sprites into a shared atlas texture.
+ *  - GetSprite references stay valid until this manager is destroyed (unordered_map).
+ *  - SpriteIDs are global (the atlas is shared between scenes), but GetSprite only
+ *    works for IDs this manager registered, so each scene must register what it draws.
+ *  - Registering the same path and rect again returns the same ID.
+ *  - GetTexture is valid while the atlas (shared_ptr) is alive.
+ *  - Source images stay in memory until the atlas is destroyed.
+ *  - Atlas pixel coordinates are integers, with a 1px transparent gutter per sprite.
+ */
 class SpriteManager {
 public:
     explicit SpriteManager(std::shared_ptr<SpriteAtlas> atlas = std::make_shared<SpriteAtlas>());
