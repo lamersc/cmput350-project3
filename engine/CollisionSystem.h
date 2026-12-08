@@ -3,6 +3,7 @@
 // Adapted from the team's AI-assisted Project 2 systems. See ABOUT.TXT.
 #include <algorithm>
 #include <iterator>
+#include <vector>
 #include "CollisionComponent.h"
 #include "LocationComponent.h"
 #include "Scene.h"
@@ -34,14 +35,22 @@ public:
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...>* scene) override {
         auto& em = scene->GetEntityManager();
 
-        for (const auto& d : em) {
-            EntityID did = d.GetID();
-            if (!em.IsValid(did)) continue;
-            if (!em.template HasComponent<LocationComponent>(did)) continue;
-            if (!em.template HasComponent<CollisionComponent>(did)) continue;
+        std::vector<Box> staticBoxes;
+        std::vector<EntityID> dynamicIDs;
+        for (const auto& e : em) {
+            EntityID id = e.GetID();
+            const auto* collision = em.template TryGetComponent<CollisionComponent>(id);
+            const auto* location = em.template TryGetComponent<LocationComponent>(id);
+            if (!collision || !location) continue;
+            if (!collision->staticEntity) {
+                dynamicIDs.push_back(id);
+            } else if (collision->collisionBox.width > 0 && collision->collisionBox.height > 0) {
+                staticBoxes.push_back(ToBox(location->loc, collision->collisionBox));
+            }
+        }
 
+        for (EntityID did : dynamicIDs) {
             CollisionComponent& dc = em.template GetComponent<CollisionComponent>(did);
-            if (dc.staticEntity) continue;  // only dynamic entities are moved
             LocationComponent& dl = em.template GetComponent<LocationComponent>(did);
             auto* mc = em.template TryGetComponent<MovementComponent>(did);
             Point2D velocity = mc != nullptr ? mc->velocity : Point2D();
@@ -55,9 +64,7 @@ public:
             const Box prev = ToBox(dc.previousCollisionBox);
 
             // ---- Vertical pass ----
-            for (const auto& s : em) {
-                Box sb;
-                if (!GetStaticBox(em, s.GetID(), did, sb)) continue;
+            for (const Box& sb : staticBoxes) {
                 Box cur = ToBox(dl.loc, dc.collisionBox);
                 if (prev.left >= sb.right || prev.right <= sb.left) continue;
 
@@ -75,9 +82,7 @@ public:
             }
 
             // ---- Horizontal pass ----
-            for (const auto& s : em) {
-                Box sb;
-                if (!GetStaticBox(em, s.GetID(), did, sb)) continue;
+            for (const Box& sb : staticBoxes) {
                 Box cur = ToBox(dl.loc, dc.collisionBox);
                 if (cur.top >= sb.bottom || cur.bottom <= sb.top) continue;
 
@@ -94,9 +99,7 @@ public:
                 }
             }
 
-            for (const auto& s : em) {
-                Box sb;
-                if (!GetStaticBox(em, s.GetID(), did, sb)) continue;
+            for (const Box& sb : staticBoxes) {
                 Box cur = ToBox(dl.loc, dc.collisionBox);
                 if (!Overlaps(cur, sb)) continue;
                 const float left = cur.right - sb.left;
@@ -129,14 +132,14 @@ public:
         }
         if (mDynamicContactHandler) {
             std::vector<Contact> contacts;
-            for (auto first = em.cbegin(); first != em.cend(); ++first) {
+            for (auto first = dynamicIDs.cbegin(); first != dynamicIDs.cend(); ++first) {
                 Box a;
-                if (!GetDynamicBox(em, first->GetID(), a)) continue;
-                for (auto second = std::next(first); second != em.cend(); ++second) {
+                if (!GetDynamicBox(em, *first, a)) continue;
+                for (auto second = std::next(first); second != dynamicIDs.cend(); ++second) {
                     Box b;
-                    if (GetDynamicBox(em, second->GetID(), b) && Overlaps(a, b)) {
-                        contacts.push_back({first->GetID(), second->GetID(),
-                            em.GetGeneration(first->GetID()), em.GetGeneration(second->GetID())});
+                    if (GetDynamicBox(em, *second, b) && Overlaps(a, b)) {
+                        contacts.push_back({*first, *second, em.GetGeneration(*first),
+                                            em.GetGeneration(*second)});
                     }
                 }
             }
@@ -175,19 +178,6 @@ private:
 
     static bool Overlaps(const Box& a, const Box& b) {
         return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-    }
-
-    static bool GetStaticBox(EntityManager<Components...>& em, EntityID sid, EntityID self,
-                            Box& out) {
-        if (sid == self || !em.IsValid(sid)) return false;
-        if (!em.template HasComponent<LocationComponent>(sid)) return false;
-        if (!em.template HasComponent<CollisionComponent>(sid)) return false;
-        const CollisionComponent& sc = em.template GetComponent<CollisionComponent>(sid);
-        if (!sc.staticEntity || sc.collisionBox.width <= 0 || sc.collisionBox.height <= 0)
-            return false;
-        const LocationComponent& sl = em.template GetComponent<LocationComponent>(sid);
-        out = ToBox(sl.loc, sc.collisionBox);
-        return true;
     }
 
     static bool GetDynamicBox(EntityManager<Components...>& em, EntityID id, Box& out) {

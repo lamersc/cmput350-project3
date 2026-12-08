@@ -2,6 +2,7 @@
 // AI-ASSISTED (Claude): forces a constant horizontal speed on tagged entities
 #include "Scene.h"
 #include "LocationComponent.h"
+#include "CollisionComponent.h"
 
 namespace ECSEngine {
 
@@ -21,11 +22,17 @@ public:
         return name;
     }
 
-    tSystemReturn Run(EngineView<Components...>*, SceneView<Components...>* scene) override {
+    tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...>* scene) override {
         auto& em = scene->GetEntityManager();
         if (!em.IsValid(mTarget)) return kContinue;
-        if (auto* mc = em.template TryGetComponent<MovementComponent>(mTarget))
-            mc->velocity.x = mSpeed;
+        auto* movement = em.template TryGetComponent<MovementComponent>(mTarget);
+        if (!movement) return kContinue;
+        movement->velocity.x = mSpeed;
+        const auto* collision = em.template TryGetComponent<CollisionComponent>(mTarget);
+        if (collision && collision->onGround &&
+            engine->GetInput().pressed[static_cast<size_t>(sf::Keyboard::Scancode::Space)]) {
+            movement->velocity.y = -820.f;
+        }
         return kContinue;
     }
 

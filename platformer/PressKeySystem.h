@@ -38,7 +38,7 @@ public:
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...>*) override {
         const FrameInput& in = engine->GetInput();
-        if (in.keydown[mKey] && !in.lastKeydown[mKey]) mAction(engine);
+        if (in.pressed[mKey]) mAction(engine);
         return kContinue;
     }
 

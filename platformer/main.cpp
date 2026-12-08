@@ -104,13 +104,17 @@ static ScenePtr MakeWinScene(View* v) {
 
 /** Restarts the game scene when two overlapping dynamic entities include one with doesDamage. */
 struct DeathHandler : ECSEngine::DynamicContactHandler<COMPONENTS> {
+    explicit DeathHandler(ECSEngine::EntityID runner) : player(runner) {}
+    ECSEngine::EntityID player;
+
     void OnContact(View* engine, ECSEngine::SceneView<COMPONENTS>* scene,
                    ECSEngine::EntityID a, ECSEngine::EntityID b) override {
         auto& em = scene->GetEntityManager();
-        auto* ca = em.TryGetComponent<ECSEngine::CollisionComponent>(a);
-        auto* cb = em.TryGetComponent<ECSEngine::CollisionComponent>(b);
-        if ((ca && ca->doesDamage) || (cb && cb->doesDamage)) {
-                        --gLives;
+        if (a != player && b != player) return;
+        auto& hazard = em.GetComponent<ECSEngine::CollisionComponent>(a == player ? b : a);
+        if (hazard.doesDamage) {
+            em.RemoveEntity(player);
+            --gLives;
             engine->PopScene();
             engine->AddScene(gLives > 0 ? MakeGameScene(engine) : MakeGameOverScene(engine));
         }
@@ -156,6 +160,7 @@ static ScenePtr MakePauseScene(View* v) {
         sf::Keyboard::Scancode::Escape, [](View* e) { e->PopScene(); }));
     sm.AddSystem(std::make_unique<ECSEngine::PressKeySystem<COMPONENTS>>(
         sf::Keyboard::Scancode::Q, [](View* e) {
+            if (e->GetInput().pressed[static_cast<size_t>(sf::Keyboard::Scancode::Escape)]) return;
             e->PopScene();  // the pause scene
             e->PopScene();  // the game scene underneath
             e->AddScene(MakeMenuScene(e));
@@ -196,7 +201,7 @@ static ScenePtr MakeGameScene(View* v) {
         for (int i = 0; i < count; ++i) {
             AddBackdrop(s.get(), hills[layer].col, hills[layer].row, i * kHillSize,
                 hills[layer].y, kHillSize, kHillSize, layer - 3,
-                hills[layer].parallax);
+                hills[layer].parallax, "colorcycle");
         }
     }
 
@@ -255,7 +260,7 @@ static ScenePtr MakeGameScene(View* v) {
 
     sm.AddSystem(std::make_unique<ECSEngine::MovementSystem<COMPONENTS>>());
     
-    sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>(std::make_unique<DeathHandler>()));
+    sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>(std::make_unique<DeathHandler>(p)));
     
     sm.AddSystem(std::make_unique<ECSEngine::ReachXSystem<COMPONENTS>>(p, kLevelEnd, [](View* e) {
         e->PopScene();
@@ -273,8 +278,9 @@ static ScenePtr MakeGameScene(View* v) {
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::PressKeySystem<COMPONENTS>>(
-        sf::Keyboard::Scancode::Escape, [](View* e) {
-            e->AddScene(MakePauseScene(e));
+        sf::Keyboard::Scancode::Escape, [p, kLevelEnd](View* e) {
+            auto* loc = e->GetScene()->GetEntityManager().TryGetComponent<ECSEngine::LocationComponent>(p);
+            if (loc && loc->loc.x < kLevelEnd) e->AddScene(MakePauseScene(e));
         }));
     return s;
 }

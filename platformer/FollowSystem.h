@@ -1,5 +1,6 @@
 #pragma once
 // AI-ASSISTED (Claude): centers the camera on one entity each frame
+#include <algorithm>
 #include "Scene.h"
 #include "LocationComponent.h"
 
@@ -25,8 +26,11 @@ public:
     tSystemReturn Run(EngineView<Components...>*, SceneView<Components...>* scene) override {
         auto& em = scene->GetEntityManager();
         if (!em.IsValid(mTarget)) return kContinue;
-        if (auto* lc = em.template TryGetComponent<LocationComponent>(mTarget))
-            scene->GetWindowManager().SetWorldCenter(Point2D(lc->loc.x + mOffset, 384.f));
+        if (auto* lc = em.template TryGetComponent<LocationComponent>(mTarget)) {
+            auto& window = scene->GetWindowManager();
+            float halfWidth = window.WindowToWorld(window.GetWindowBounds().width) / 2.f;
+            window.SetWorldCenter(Point2D(std::max(halfWidth, lc->loc.x + mOffset), 384.f));
+        }
         return kContinue;
     }
 
