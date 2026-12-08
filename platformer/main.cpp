@@ -144,13 +144,16 @@ static ScenePtr MakeGameScene(View* v) {
     s->GetShaderManager().RegisterShader(gResourcePath + "shaders/pulse.frag", "pulse");
     s->GetShaderManager().RegisterShader(gResourcePath + "shaders/colorcycle.frag", "colorcycle");
     const float par[3] = {0.2f, 0.5f, 0.8f};
-    for (int layer = 0; layer < 3; ++layer)
-        for (int i = 0; i < 70; ++i)
-            AddBgTile(s.get(), 4, 1, i * 64.f, 100.f + layer * 150.f, layer - 3, par[layer],
-                    layer == 0 ? "colorcycle" : "");
+    for (int layer = 0; layer < 3; ++layer) {
+        for (int i = 0; i < 70; ++i) {
+            AddBgTile(s.get(), 4, 1, i * 64.f, 100.f + layer * 150.f, layer - 3, par[layer], layer == 0 ? "colorcycle" : "");
+        }
+    }
 
+    const int kFloorTiles = 200;                       // 200 * 64 = 12800 px of floor
+    const float kLevelEnd = (kFloorTiles - 8) * 64.f;  // finish line just before the floor ends
     //floor
-    for (int i = 0; i < 16; ++i) {  // floor: static, so the player lands on it
+    for (int i = 0; i < kFloorTiles; ++i) {  // floor: static, so the player lands on it
         ECSEngine::EntityID f = AddTile(s.get(), 6 + (i % 2), 3, i * 64.f, 600.f);
         ECSEngine::CollisionComponent cc;
         cc.staticEntity = 1;
@@ -158,14 +161,18 @@ static ScenePtr MakeGameScene(View* v) {
         em.AddComponent(f, cc);
     }
 
-    //spikes
-    for (int x : {900, 1500, 2100}) {
-    ECSEngine::EntityID sp = AddTile(s.get(), 10, 8, float(x), 536.f);
-    ECSEngine::CollisionComponent sc2;
-    sc2.doesDamage = 1;
-    sc2.collisionBox = Rect{{16, 24}, 32.f, 40.f};  // smaller than the sprite, so it's fair
-    em.AddComponent(sp, sc2);
-}
+    // spikes: a single spike every 700 px, and a double spike every 3rd one
+    for (int k = 0; k < 16; ++k) {
+        float x = 900.f + k * 700.f;
+        int count = (k % 3 == 2) ? 2 : 1;
+        for (int j = 0; j < count; ++j) {
+            ECSEngine::EntityID sp = AddTile(s.get(), 10, 8, x + j * 48.f, 536.f);
+            ECSEngine::CollisionComponent sc2;
+            sc2.doesDamage = 1;
+            sc2.collisionBox = Rect{{16, 24}, 32.f, 40.f};
+            em.AddComponent(sp, sc2);
+        }
+    }
 
     ECSEngine::EntityID p = AddTile(s.get(), 12, 2, 128.f, 200.f);  // player (face tile)
     em.AddComponent(p, ECSEngine::MovementComponent{Point2D(0.f, 0.f)});
@@ -188,7 +195,7 @@ static ScenePtr MakeGameScene(View* v) {
     
     sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>(std::make_unique<DeathHandler>()));
     
-    sm.AddSystem(std::make_unique<ECSEngine::ReachXSystem<COMPONENTS>>(p, 3600.f, [](View* e) {
+    sm.AddSystem(std::make_unique<ECSEngine::ReachXSystem<COMPONENTS>>(p, kLevelEnd, [](View* e) {
         e->PopScene();
         e->AddScene(MakeWinScene(e));
     }));
