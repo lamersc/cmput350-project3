@@ -7,6 +7,7 @@ enum Mode { Runner, Flying, SpikeBall };
 
 struct ModeComponent {
     Mode mode = Mode::Runner;
+    bool waitForRelease = false;
 };
 
 }  // namespace Dash
