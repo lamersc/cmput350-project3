@@ -33,21 +33,26 @@ public:
         if (!movement) return kContinue;
         movement->velocity.x = mSpeed;
         // Codex: flight controls and spike-ball gravity flips
-        const auto* form = em.template TryGetComponent<Dash::ModeComponent>(mTarget);
+        auto* form = em.template TryGetComponent<Dash::ModeComponent>(mTarget);
         const auto mode = form ? form->mode : Dash::Mode::Runner;
         const auto& input = engine->GetInput();
         const auto space = static_cast<size_t>(sf::Keyboard::Scancode::Space);
+        // A fresh press also counts when release and re-press arrive in the same poll
+        if (form && form->waitForRelease && (!input.keydown[space] || input.pressed[space]))
+            form->waitForRelease = false;
+        const bool canUseSpace = !form || !form->waitForRelease;
         auto* sprite = em.template TryGetComponent<SpriteComponent>(mTarget);
         if (mode == Dash::Mode::Flying) {
-            movement->velocity.y = input.keydown[space] ? -320.f : 320.f;
-            const float pitch = input.keydown[space] ? -12.f : 12.f;
+            const bool climb = canUseSpace && input.keydown[space];
+            movement->velocity.y = climb ? -320.f : 320.f;
+            const float pitch = climb ? -12.f : 12.f;
             if (sprite) sprite->rotation = sf::degrees(-90.f + pitch);
             return kContinue;
         }
 
         auto* gravity = em.template TryGetComponent<GravityComponent>(mTarget);
         const auto* collision = em.template TryGetComponent<CollisionComponent>(mTarget);
-        if (collision && input.pressed[space]) {
+        if (collision && canUseSpace && input.pressed[space]) {
             if (mode == Dash::Mode::SpikeBall && gravity) {
                 if ((gravity->acceleration.y > 0.f && collision->onGround) ||
                     (gravity->acceleration.y < 0.f && collision->onCeiling)) {

@@ -78,6 +78,7 @@ AI and other sources
   and notes on what he used are in AI-Usage-Umran.txt
 - Christopher used ChatGPT/Codex for the rendering and timing optimizations.
   Those changes are marked "(ai disclosure): inherited from chatgpt optimization run"; he also used used Zed's AI code completions
+- Christopher also used AI for last-minute level changes to make the game more fun to play
 - The sprite sheets and SFML build setup came from the course starter.
   The font is Kenney Future Narrow.
 - We used our Project 2 code and the course labs on ECS, sprites, cameras,
