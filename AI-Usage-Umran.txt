@@ -1,16 +1,3 @@
-
-REFLECTION: AI-assisted code (Umran)
-Item 1: ShaderManager.h doc comment + deleted copy ops (AI log #4)
-  - What I asked for / what I got:
-  - Did it compile first try? (yes/no, what broke):
-  - What I changed myself and why:
-  - Can I explain every line? (what I'm unsure about):
-  - How I tested it and the result:
-Item 2: 1px atlas gutter (AI log #5), fill in once applied
-  - (same fields)
-Overall: quality, what the AI got wrong or missed, what I'd do differently:
-AI_LOG.txt: Umran, CMPUT 350 Project 3, tool: Claude
-
 [1] Dec 6, 2026. Prompt: my intro message (project context, AI policy, how-to-help
     rules, my part = sprites/shaders, first step = design the SpriteManager atlas),
     plus the Project 2 sprite files (pasted) and the Project 3 handout (pasted).
@@ -292,3 +279,200 @@ AI_LOG.txt: Umran, CMPUT 350 Project 3, tool: Claude
 [65] Dec 8, 2026. Prompt: pasted AI_LOG/reflection template + "give me entries as well
      but also do you need other files so that we can make the game and the level proper".
      Used: log entries #64 and #65, file request list. Where: no code.
+
+[66] Dec 8, 2026. Prompt: pasted main.cpp, SpriteSystem.h, SpriteComponent.h,
+     CollisionComponent.h, Spawn files, engine/assets trees + "can i have particles for
+     the player sprite like how geometry dash does but i also want to properly work on
+     the start, game over, pause screens as well then the main gameplay".
+     Used: pooled ParticleSystem skeleton (30 invisible entities, no emitting yet),
+     dust sprite registration and system wiring. Where: platformer/ParticleSystem.h,
+     platformer/main.cpp. Applied.
+
+[67] Dec 8, 2026. Prompt: uploaded spritesheet-backgrounds-default.png and
+     spritesheet-tiles-default.png, "background, then default assets (not using the
+     players)". Used: backgrounds sheet cell map, AddBackdrop helper, fixed sky + 3 hill
+     parallax layers replacing the AddBgTile loop. Where: platformer/main.cpp. Applied.
+
+[68] Dec 8, 2026. Prompt: pasted main.cpp and build output + "i need 3 paralax layers and
+     use the mountains, i also need to get the sprite right without the current controls,
+     with 3 chances so i can see the pause, game over screen".
+     Used: removal of unused AddBgTile, gLives counter, MakeGameOverScene, DeathHandler
+     lives logic, lives reset in MakeMenuScene. Where: platformer/main.cpp. Applied.
+
+[69] Dec 8, 2026. Prompt: uploaded spritesheet-backgrounds-default.png, pasted main.cpp
+     and platformer tree + "ok so the movement works ... i need the hills in 3 parallax
+     layers ... hills were too low so please use the grey hills primarily".
+     Used: raised 512x512 hill layers with per-layer y. Where: platformer/main.cpp. Applied.
+
+[70] Dec 8, 2026. Prompt: uploaded spritesheet-tiles-default.png, pasted main.cpp + "the
+     screens work but i just need mostly a black screen with the text and with the win
+     screen having particles spreading from the text ... use the spikes and spike ball for
+     collisions, 1 level only use the grass bricks ... slopes made of these cubes".
+     Used: work plan, font copy step, TextSystem.h, menu scene text.
+     Where: platformer/TextSystem.h, platformer/main.cpp. Applied.
+
+[71] Dec 8, 2026. Prompt: pasted main.cpp (TextSystem in menu), assets tree and run output
+     (Failed to load font: assets/font.ttf).
+     Used: diagnosis (font file named "Kenney Future Narrow.ttf"), rename step. Where: no code.
+
+[72] Dec 8, 2026. Prompt: "how about using the font from the assets folder itself".
+     Used: kFontFile constant and menu TextSystem paths. Where: platformer/main.cpp. Applied.
+
+[73] Dec 8, 2026. Prompt: pasted main.cpp + "ok the buttons work so now i want the hills to
+     change color ... using the shader".
+     Used: plan, progress.frag and its registration. Where: assets/shaders/progress.frag,
+     platformer/main.cpp. Applied, later removed (see #89).
+
+[74] Dec 8, 2026. Prompt: pasted colorcycle.frag and pulse.frag + "the colorfrag is being
+     used beyond the wall borders ... i think i will only use the colorcycle shader in the
+     start screen". Used: progress.frag rewritten to match existing shader style, sky shader
+     removed from the game scene. Where: assets/shaders/progress.frag, platformer/main.cpp.
+     Applied, progress shader later removed.
+
+[75] Dec 8, 2026. Prompt: uploaded spritesheet-tiles-default.png + pasted main.cpp + "the
+     hills are gone, how about use a single sprite the fully brown sprite for the walls on
+     top and bottom ... but i need the parallax hills back".
+     Used: diagnosis (hill loop drew the sky), restored hill AddBackdrop call, addWall
+     lambda, floor moved to y = 640, spikes moved to y = 576. Where: platformer/main.cpp. Applied.
+
+[76] Dec 8, 2026. Prompt: pasted main.cpp (walls applied, floor loop missing, spikes still
+     at 536). Used: diagnosis, grass floor loop at y = 640, spikes at y = 576, hill comment
+     fix. Where: platformer/main.cpp. Applied, grass loop replaced in #77.
+
+[77] Dec 8, 2026. Prompt: "maybe when using the brown tiles for the walls, i also need the
+     floor to be the same ... for the win and game over screens we should be able to restart
+     the game". Used: floor built from the brown wall tile via addWall at y = 640, Space
+     restarts the game from game over and win. Where: platformer/main.cpp. Applied.
+
+[78] Dec 8, 2026. Prompt: pasted main.cpp + "ok it should take me to the main screen to
+     restart the game from there and the pause option should give me an option to quit".
+     Used: removal of duplicate wall loop, game over returns to the menu, Q in pause pops
+     both scenes. Where: platformer/main.cpp. Applied.
+
+[79] Dec 8, 2026. Prompt: pasted main.cpp + "q just continues it not restart or quit to
+     main screen, but yeah that and we need the scenes done".
+     Used: diagnosis guess (deferred pops collapse into one), request for ECSEngine.h,
+     pause scene text. Where: platformer/main.cpp. Applied.
+
+[80] Dec 8, 2026. Prompt: pasted main.cpp and ECSEngine.h + "ok works and now".
+     Used: diagnosis (PopScene bool collapses two pops), pop counter (mPopRequests), Q in
+     pause returns to the menu. Where: engine/ECSEngine.h (Chris's file), platformer/main.cpp.
+     Applied.
+
+[81] Dec 8, 2026. Prompt: "ok works now whats next".
+     Used: game over scene text via TextSystem, placeholder tile and SpriteSystem removed.
+     Where: platformer/main.cpp. Applied.
+
+[82] Dec 8, 2026. Prompt: pasted main.cpp + "ok that works but i am not working on controls
+     someone else is so i cant win just yet so win screen".
+     Used: win scene text, temporary W key on the menu to reach the win scene.
+     Where: platformer/main.cpp. Applied, W key later removed.
+
+[83] Dec 8, 2026. Prompt: "ok that woks".
+     Used: BurstSystem.h (win-screen particles), include and AddSystem line in MakeWinScene.
+     Where: platformer/BurstSystem.h, platformer/main.cpp. Applied, missing from the pulled
+     branch (restored in #97).
+
+[84] Dec 8, 2026. Prompt: "ok next".
+     Used: ProgressSystem.h, "progress" shader on the hill layers.
+     Where: platformer/ProgressSystem.h, platformer/main.cpp. Applied, then removed (#89).
+
+[85] Dec 8, 2026. Prompt: pasted platformer tree + "how about making the systems in a
+     systems folder". Used: git mv of system headers into platformer/systems/, "systems/"
+     include paths. Where: platformer/main.cpp. Applied, lost in the pull (#94).
+
+[86] Dec 8, 2026. Prompt: "next since i cant progress far".
+     Used: temporary gGodMode flag, early return in DeathHandler, G toggle key.
+     Where: platformer/main.cpp. Applied, then removed.
+
+[87] Dec 8, 2026. Prompt: pasted main.cpp + "it turns green but i keep cycling so can i use
+     mapLoad for something so we can make custom levels ... world.map / sky.map".
+     Used: MapLoader.h with ParseMap, test print in main. Where: platformer/systems/MapLoader.h,
+     platformer/main.cpp. Not confirmed applied; not in later versions.
+
+[88] Dec 8, 2026. Prompt: pasted project context and AI policy + "TASK 1: find what changed in
+     the repo at 4:10pm ... PROBLEM: the game runs at about 18 fps ... Rank the likely causes".
+     Used: git/find commands, ranked frame-rate causes and tests (Debug build, llvmpipe,
+     SpriteSystem per-entity cost, collision, shader flushes). Where: no code.
+
+[89] Dec 8, 2026. Prompt: pasted handout and main.cpp + "check this and check the code for
+     changes and i feel ill remove the progress shader ... and check the requirements".
+     Used: change review, requirements check, removal of ProgressSystem/progress.frag,
+     colorcycle backdrop on the menu scene. Where: platformer/main.cpp. Applied, menu
+     backdrop later lost in the pull.
+
+[90] Dec 8, 2026. Prompt: pasted main.cpp + "but the game is much slower and yes im on
+     battery not connected to a charger".
+     Used: power throttling diagnosis, plugged-in FPS test, build type and renderer checks,
+     menu vs game FPS comparison. Where: no code.
+
+[91] Dec 8, 2026. Prompt: pasted main.cpp + "so what am i left with according to the rubric
+     and what am i left with for just the game ... i will remove the particle system file".
+     Used: rubric status review, remaining game checklist. Where: no code.
+
+[92] Dec 8, 2026. Prompt: "how about i do a git pull origin main to get a fresh copy".
+     Used: commit-then-fetch-then-merge steps, likely conflict spots. Where: no code.
+
+[93] Dec 8, 2026. Prompt: "no work saved just purely getting to a starting point i can use".
+     Used: clean clone vs hard reset vs backup-then-reset options. Where: no code.
+
+[94] Dec 8, 2026. Prompt: pasted main.cpp from the pulled copy + "also check whats missing then
+     ill re add em". Used: comparison with my last version (BurstSystem, menu backdrop,
+     systems/ folder missing; DeathHandler, walls, hills, pause changed). Where: no code.
+
+[95] Dec 8, 2026. Prompt: pasted second main.cpp + "ok now whats missing from our chats and
+     will it negatively effect anything". Used: comparison, risk list (double deaths, hills
+     trim, AI attribution, ParticleSystem). Where: no code.
+
+[96] Dec 8, 2026. Prompt: pasted git checkout origin/game/finish-project3 and git pull output.
+     Used: explanation of detached HEAD, git switch -c --track steps. Where: no code.
+
+[97] Dec 8, 2026. Prompt: pasted main.cpp from origin/game/finish-project3 + platformer tree.
+     Used: comparison, BurstSystem.h restored with <cstdint>/<string> includes, include and
+     AddSystem line in MakeWinScene. Where: platformer/BurstSystem.h, platformer/main.cpp.
+     Not yet applied.
+
+[98] Dec 8, 2026. Prompt: pasted main.cpp ("finalized version") + "what changes do you see now".
+     Used: comparison (trimTop, hills shader, per-stage near art), checklist of unverified
+     files. Where: no code.
+
+[99] Dec 8, 2026. Prompt: pasted AI_LOG.txt + "compile the remaining missing prompts".
+     Used: log entries #66 to #99. Where: no code.
+
+[100] Dec 9, 2026. Prompt: uploaded spritesheet-tiles-default.png, pasted main.cpp (modes, portals,
+      PatrolSystem) + "i want to make a new scene ... the player in the beginning of the game to be
+      able to select since i see a few in here we can use for players to choose".
+      Used: plan for a character select scene, gPlayerRow global and its use for the player tile
+      (platformer/main.cpp), once applied.
+
+[101] Dec 9, 2026. Prompt: uploaded spritesheet-tiles-default.png, pasted main.cpp + "yes it changes and
+      12 has all the sprites i need and this is the finished game".
+      Used: MakeSelectScene (ten faces from column 12, text, Space starts the game), menu Space opens
+      the select scene, gPlayerRow default reset (platformer/main.cpp), once applied.
+
+[102] Dec 9, 2026. Prompt: pasted main.cpp (select scene step 1) + "ok that works and yes its the
+      default one".
+      Used: Left/Right selection in MakeSelectScene, pulse shader as the highlight, shared face-ID
+      vector and highlight lambda, updated instruction text (platformer/main.cpp), once applied.
+
+[103] Dec 9, 2026. Prompt: pasted main.cpp (select scene with Left/Right) + "yeah all that works".
+      Used: comment fix for MakeSelectScene, review of PlayerContact (mode portals replace the
+      player sprite), options for what to do next. Where: platformer/main.cpp (comment only).
+
+[104] Dec 9, 2026. Prompt: pasted Course.h, main.cpp, Mode.h, PatrolSystem.h, ParticleSystem.h + "it has
+      animations due to the rotation ... we still need the same one in all sprites so how to do it".
+      Used: removal of the sprite swap in PlayerContact so the chosen face stays in every mode,
+      review of ParticleSystem (now emits dust), note on rotation vs the animation requirement.
+      Where: platformer/main.cpp (PlayerContact), once applied.
+
+[105] Dec 9, 2026. Prompt: "wait so that means that the first 6 stages uses the face but the last 2
+      stages uses something else".
+      Used: explanation of which stages have portals (Course.h: stages 7 and 8) and what
+      PlayerContact does to the sprite, two options. Where: no code.
+
+[106] Dec 9, 2026. Prompt: pasted main.cpp + "ok i tried to go to stage 7 but its taking too much time whats
+      the problem with it or actually is this a proper design decision i mean its a rocket then its a
+      sphere again is there a problem".
+      Used: stage length calculation, temporary stage-skip line in MakeSelectScene, review of the
+      mode design (portal at tile 22 per stage, ball tile equals the saw tile). Where:
+      platformer/main.cpp (temporary), once applied.

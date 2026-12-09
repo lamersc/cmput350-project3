@@ -33,6 +33,7 @@
 
 std::string gResourcePath = "assets/";
 int gLives = 3;  // AI-ASSISTED (Claude): lives left; outside the scene so it survives restarts
+int gPlayerRow = 2;  // AI-ASSISTED (Claude): row of the player's face tile (column 12), set on the select screen
 const std::string kFontFile = "Kenney Future Narrow.ttf";  // AI-ASSISTED (Claude): font in assets/, from Kenney (CC0)
 constexpr float kRunnerGravity = 2000.f;
 
@@ -153,6 +154,8 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex = 0);
 static ScenePtr MakeMenuScene(View* v);
 
 static ScenePtr MakeGameOverScene(View* v);
+
+static ScenePtr MakeSelectScene(View* v);
 
 static ScenePtr MakeWinScene(View* v) {
     auto s = v->MakeScene();
@@ -381,6 +384,8 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
     }
     AddTile(s.get(), 10, 12, kLevelEnd, 512.f);
 
+        ECSEngine::EntityID p = AddTile(s.get(), 12, gPlayerRow, 128.f, 200.f);  // player (face tile, chosen on the select screen)
+    em.AddComponent(p, Dash::ModeComponent{Dash::Mode::Runner});
     ECSEngine::EntityID p = em.CreateEntity("player");
     em.AddComponent(p, ECSEngine::LocationComponent{{128.f, 200.f}});
     ECSEngine::SpriteComponent playerSprite;
@@ -468,7 +473,7 @@ static ScenePtr MakeMenuScene(View* v) {
         sf::Keyboard::Scancode::Space, [](View* e) {
             gLives = 3;
             e->PopScene();
-            e->AddScene(MakeGameScene(e));
+            e->AddScene(MakeSelectScene(e));
         }));
     return s;
 }
@@ -487,6 +492,57 @@ static ScenePtr MakeGameOverScene(View* v) {
         sf::Keyboard::Scancode::Space, [](View* e) {
             e->PopScene();
             e->AddScene(MakeMenuScene(e));
+        }));
+    return s;
+}
+
+
+// AI-ASSISTED (Claude): character select scene. Left/Right sets gPlayerRow (the chosen face pulses), Space starts the game
+static ScenePtr MakeSelectScene(View* v) {
+    auto s = v->MakeScene();
+    auto& sm = s->GetSystemManager();
+
+    s->GetShaderManager().RegisterShader(gResourcePath + "shaders/pulse.frag", "pulse");
+    auto& em = s->GetEntityManager();
+
+    // ten face tiles: column 12, rows 2 to 11 of the tiles sheet, 96 px apart.
+    // The IDs go in a shared vector so the key handlers below can find the faces again.
+    auto faces = std::make_shared<std::vector<ECSEngine::EntityID>>();
+    for (int i = 0; i < 10; ++i) {
+        auto face = AddTile(s.get(), 12, 2 + i, 48.f + i * 96.f, 330.f);
+        if (2 + i == gPlayerRow)
+            em.GetComponent<ECSEngine::SpriteComponent>(face).shader = "pulse";  // chosen face pulses
+        faces->push_back(face);
+    }
+
+
+    // AI-ASSISTED (Claude): re-applies the pulse so only the face at gPlayerRow has it
+    auto highlight = [faces](View* e) {
+        auto& scene = e->GetScene()->GetEntityManager();
+        for (int i = 0; i < 10; ++i)
+            scene.GetComponent<ECSEngine::SpriteComponent>((*faces)[i]).shader =
+                (2 + i == gPlayerRow) ? "pulse" : "";
+    };
+
+    sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());  // sprites first, so text draws on top
+    sm.AddSystem(std::make_unique<ECSEngine::TextSystem<COMPONENTS>>(
+        gResourcePath + kFontFile, "LEFT / RIGHT to choose, SPACE to start", 28, 512.f, 526.f));
+
+    sm.AddSystem(std::make_unique<ECSEngine::PressKeySystem<COMPONENTS>>(
+        sf::Keyboard::Scancode::Right, [highlight](View* e) {
+            if (gPlayerRow < 11) ++gPlayerRow;
+            highlight(e);
+        }));
+    sm.AddSystem(std::make_unique<ECSEngine::PressKeySystem<COMPONENTS>>(
+        sf::Keyboard::Scancode::Left, [highlight](View* e) {
+            if (gPlayerRow > 2) --gPlayerRow;
+            highlight(e);
+        }));
+    
+    sm.AddSystem(std::make_unique<ECSEngine::PressKeySystem<COMPONENTS>>(
+        sf::Keyboard::Scancode::Space, [](View* e) {
+            e->PopScene();
+            e->AddScene(MakeGameScene(e));
         }));
     return s;
 }
