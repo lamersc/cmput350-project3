@@ -28,6 +28,7 @@
 #include "FollowSystem.h"
 #include "ReachXSystem.h"
 #include "ParticleSystem.h"
+#include "PatrolSystem.h"
 #include "TextSystem.h"
 
 std::string gResourcePath = "assets/";
@@ -39,7 +40,7 @@ const std::string kFontFile = "Kenney Future Narrow.ttf";  // AI-ASSISTED (Claud
         ECSEngine::SpriteComponent, ECSEngine::SpawnComponent, ECSEngine::CameraComponent,     \
         ECSEngine::CameraFollower, ECSEngine::InputComponent, ECSEngine::GravityComponent,     \
         ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent,       \
-        ECSEngine::AnimationComponent
+        ECSEngine::AnimationComponent, Dash::ModeComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
 void LoadMap(Engine&, const std::string&, const std::string&) {}
@@ -79,6 +80,67 @@ static ECSEngine::EntityID AddTile(ECSEngine::SceneView<COMPONENTS>* s, int col,
 }
 
 
+namespace Dash {
+
+using GameScene = ECSEngine::SceneView<COMPONENTS>;
+
+static ECSEngine::SpriteID ModeSprite(GameScene* scene, Mode mode) {
+    const int col = mode == Flying ? 0 : 10;
+    const int row = mode == Flying ? 6 : 14;
+    return scene->GetSpriteManager().RegisterTexture(gResourcePath + "spritesheet-tiles-default.png",
+                                                     Rect{{col * 64.f, row * 64.f}, 64.f, 64.f});
+}
+
+static ECSEngine::EntityID AddModePortal(GameScene* scene, float x, Mode mode) {
+    auto& em = scene->GetEntityManager();
+    const int spread[] = {5, 14, 21, 24, 24, 21, 14, 5};
+    for (int row = 0; row < 8; ++row) {
+        for (int side : {-1, 1}) {
+            auto gem = AddTile(scene, 14, mode == Flying ? 3 : 4,
+                               x + 20.f + side * spread[row], 104.f + row * 64.f, 24.f);
+            em.GetComponent<ECSEngine::SpriteComponent>(gem).bounds.height = 112.f;
+        }
+    }
+    auto portal = em.CreateEntity("mode portal");
+    em.AddComponent(portal, ECSEngine::LocationComponent{{x, 128.f}});
+    ECSEngine::SpriteComponent icon;
+    icon.textureID = ModeSprite(scene, mode);
+    icon.bounds = Rect{{4.f, 396.f}, 56.f, 56.f};
+    if (mode == Flying) icon.rotation = sf::degrees(-90.f);
+    em.AddComponent(portal, icon);
+    ECSEngine::CollisionComponent trigger;
+    trigger.collisionBox = Rect{{24.f, 0.f}, 16.f, 512.f};
+    em.AddComponent(portal, trigger);
+    return portal;
+}
+
+static void AddModeObstacle(GameScene* scene, float x, Obstacle kind) {
+    auto& em = scene->GetEntityManager();
+    ECSEngine::CollisionComponent hazard;
+    hazard.doesDamage = 1;
+    if (kind == CeilingSpike) {
+        auto spike = AddTile(scene, 10, 8, x, 128.f);
+        em.GetComponent<ECSEngine::SpriteComponent>(spike).rotation = sf::degrees(180.f);
+        hazard.collisionBox = Rect{{16.f, 0.f}, 32.f, 40.f};
+        em.AddComponent(spike, hazard);
+        return;
+    }
+    bool upper = kind == UpperColumn;
+    float top = upper ? 128.f : 365.f;
+    float height = upper ? 410.f - top : 640.f - top;
+    for (int row = 0; row < 4; ++row) {
+        bool warning = row == (upper ? 3 : 0);
+        auto block = AddTile(scene, warning ? 16 : 17, warning ? 11 : 0, x, top + row * height / 4.f);
+        em.GetComponent<ECSEngine::SpriteComponent>(block).bounds.height = height / 4.f;
+        if (row == 0) {
+            hazard.collisionBox = Rect{{0, 0}, 64.f, height};
+            em.AddComponent(block, hazard);
+        }
+    }
+}
+
+}  // namespace Dash
+
 // AI-ASSISTED (Claude): death on touching a damaging entity
 static ScenePtr MakeGameScene(View* v, size_t stageIndex = 0);
 
@@ -104,9 +166,9 @@ static ScenePtr MakeWinScene(View* v) {
     return s;
 }
 
-/** Restarts the game scene when two overlapping dynamic entities include one with doesDamage. */
-struct DeathHandler : ECSEngine::DynamicContactHandler<COMPONENTS> {
-    DeathHandler(ECSEngine::EntityID runner, size_t stage) : player(runner), stageIndex(stage) {}
+// Codex-assisted portal contacts and checkpoint integration
+struct PlayerContact : ECSEngine::DynamicContactHandler<COMPONENTS> {
+    PlayerContact(ECSEngine::EntityID runner, size_t stage) : player(runner), stageIndex(stage) {}
     ECSEngine::EntityID player;
     size_t stageIndex;
 
@@ -114,7 +176,19 @@ struct DeathHandler : ECSEngine::DynamicContactHandler<COMPONENTS> {
                    ECSEngine::EntityID a, ECSEngine::EntityID b) override {
         auto& em = scene->GetEntityManager();
         if (a != player && b != player) return;
-        auto& hazard = em.GetComponent<ECSEngine::CollisionComponent>(a == player ? b : a);
+        const auto other = a == player ? b : a;
+        if (const auto* portal = em.TryGetComponent<Dash::ModeComponent>(other)) {
+            auto& control = em.GetComponent<Dash::ModeComponent>(player);
+            if (control.mode != portal->mode) {
+                control.mode = portal->mode;
+                auto& sprite = em.GetComponent<ECSEngine::SpriteComponent>(player);
+                sprite.textureID = Dash::ModeSprite(scene, control.mode);
+                sprite.rotation = sf::degrees(control.mode == Dash::Mode::Flying ? -90.f : 0.f);
+                em.GetComponent<ECSEngine::MovementComponent>(player).velocity.y = 0.f;
+            }
+            return;
+        }
+        const auto& hazard = em.GetComponent<ECSEngine::CollisionComponent>(other);
         if (hazard.doesDamage) {
             em.RemoveEntity(player);
             --gLives;
@@ -205,7 +279,7 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
                            {2, 1, 80}, {2, 0, 85}, {3, 0, 85}};
     const Hill hills[3] = {{{1, 3, 114}, 0.2f, 60.f},    // far: slowest, highest
                            {{1, 1, 80}, 0.5f, 140.f},    // middle
-                           {nearArt[stageIndex], 0.8f, 220.f}};  // near: fastest, lowest
+                           {nearArt[stageIndex % std::size(nearArt)], 0.8f, 220.f}};  // near: fastest, lowest
     const float kHillSize = 512.f;
     for (int layer = 0; layer < 3; ++layer) {
         // enough strips to cover the camera's travel on this layer
@@ -239,8 +313,43 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
         AddTile(s.get(), 2, 2, i * 64.f, 704.f);
     }
 
+    // Codex-assisted landing platforms and mode entrances
+    if (stage.mode != Dash::Mode::Runner) {
+        auto portal = Dash::AddModePortal(s.get(), stage.portalTile * 64.f, stage.mode);
+        em.AddComponent(portal, Dash::ModeComponent{stage.mode});
+    }
+    std::vector<ECSEngine::EntityID> patrols;
     for (const auto& obstacle : stage.obstacles) {
         float x = obstacle.tile * 64.f;
+        if (obstacle.kind == Dash::Patrol) {
+            if (stage.mode == Dash::Mode::Flying) {
+                auto saw = AddTile(s.get(), 10, 14, x, 310.f, 48.f);
+                ECSEngine::CollisionComponent hazard;
+                hazard.doesDamage = 1;
+                hazard.collisionBox = Rect{{5.f, 5.f}, 38.f, 38.f};
+                em.AddComponent(saw, hazard);
+                patrols.push_back(saw);
+            }
+            continue;
+        }
+        if (obstacle.kind == Dash::Ledge) {
+            for (int tile = 0; tile < 3; ++tile) {
+                auto ledge = AddTile(s.get(), 6, 0, x + 64.f * tile, 528.f);
+                em.GetComponent<ECSEngine::SpriteComponent>(ledge).bounds.height = 24.f;
+                if (tile == 0) {
+                    ECSEngine::CollisionComponent solid;
+                    solid.staticEntity = 1;
+                    solid.collisionBox = Rect{{0, 0}, 192.f, 24.f};
+                    em.AddComponent(ledge, solid);
+                }
+            }
+            continue;
+        }
+        if (obstacle.kind == Dash::LowerColumn || obstacle.kind == Dash::UpperColumn ||
+            obstacle.kind == Dash::CeilingSpike) {
+            Dash::AddModeObstacle(s.get(), x, obstacle.kind);
+            continue;
+        }
         if (obstacle.kind == Dash::Gate) {
             for (int y = 128; y < 486; y += 60) {
                 auto link = AddTile(s.get(), 15, 11, x, static_cast<float>(y));
@@ -266,6 +375,7 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
     AddTile(s.get(), 10, 12, kLevelEnd, 512.f);
 
     ECSEngine::EntityID p = AddTile(s.get(), 12, 2, 128.f, 200.f);  // player (face tile)
+    em.AddComponent(p, Dash::ModeComponent{Dash::Mode::Runner});
     em.AddComponent(p, ECSEngine::MovementComponent{Point2D(0.f, 0.f)});
     em.AddComponent(p, ECSEngine::GravityComponent(Point2D(0.f, 2000.f)));
 
@@ -287,8 +397,10 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
     sm.AddSystem(std::make_unique<ECSEngine::AutoRunSystem<COMPONENTS>>(p, 300.f));
 
     sm.AddSystem(std::make_unique<ECSEngine::MovementSystem<COMPONENTS>>());
+    for (auto saw : patrols)
+        sm.AddSystem(std::make_unique<ECSEngine::PatrolSystem<COMPONENTS>>(saw, 310.f, 430.f, 100.f));
     
-    sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>(std::make_unique<DeathHandler>(p, stageIndex)));
+    sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>(std::make_unique<PlayerContact>(p, stageIndex)));
     
     sm.AddSystem(std::make_unique<ECSEngine::ReachXSystem<COMPONENTS>>(p, kLevelEnd, [stageIndex](View* e) {
         e->PopScene();
@@ -310,6 +422,13 @@ static ScenePtr MakeGameScene(View* v, size_t stageIndex) {
                     + "   " + stage.name + "     Lives " + std::to_string(gLives);
     sm.AddSystem(std::make_unique<ECSEngine::TextSystem<COMPONENTS>>(
         gResourcePath + kFontFile, hud, 28, 512.f, 16.f));
+    if (stage.mode != Dash::Mode::Runner) {
+        const char* tip = stage.mode == Dash::Mode::Flying
+            ? "Flight portal: hold SPACE to climb, release to dive"
+            : "Ball portal: tap SPACE on the floor or ceiling to flip";
+        sm.AddSystem(std::make_unique<ECSEngine::TextSystem<COMPONENTS>>(
+            gResourcePath + kFontFile, tip, 24, 512.f, 62.f));
+    }
     sm.AddSystem(std::make_unique<ECSEngine::PressKeySystem<COMPONENTS>>(
         sf::Keyboard::Scancode::Escape, [p, kLevelEnd](View* e) {
             auto* loc = e->GetScene()->GetEntityManager().TryGetComponent<ECSEngine::LocationComponent>(p);
@@ -329,7 +448,7 @@ static ScenePtr MakeMenuScene(View* v) {
     sm.AddSystem(std::make_unique<ECSEngine::TextSystem<COMPONENTS>>(
         gResourcePath + kFontFile, "DASH", 96, 512.f, 156.f));
     sm.AddSystem(std::make_unique<ECSEngine::TextSystem<COMPONENTS>>(
-        gResourcePath + kFontFile, "Reach the exits in all six stages", 32, 512.f, 310.f));
+        gResourcePath + kFontFile, "Reach the exits in all " + std::to_string(std::size(Dash::kStages)) + " stages", 32, 512.f, 310.f));
     sm.AddSystem(std::make_unique<ECSEngine::TextSystem<COMPONENTS>>(
         gResourcePath + kFontFile, "SPACE jumps spikes. Stay low under hanging gates", 24, 512.f, 376.f));
     sm.AddSystem(std::make_unique<ECSEngine::TextSystem<COMPONENTS>>(

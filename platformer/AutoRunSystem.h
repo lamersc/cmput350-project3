@@ -3,16 +3,18 @@
 #include "Scene.h"
 #include "LocationComponent.h"
 #include "CollisionComponent.h"
+#include "Mode.h"
 #include "SpriteComponent.h"
 #include "Timing.h"
 
 namespace ECSEngine {
 
 /**
- * Sets velocity.x to a fixed speed (px/s) on one entity every frame.
+ * Sets velocity.x to a fixed speed (px/s) on one entity every tick.
  * Must run BEFORE CollisionSystem, because a wall hit zeroes velocity.x and
- * this restores it next frame. The entity must have a MovementComponent.
- * If the entity is removed, the system does nothing.
+ * this restores it next tick. The entity must have a MovementComponent.
+ * A replacement entity that reuses the target ID also receives this speed
+ * Space jumps as a runner, steers the rocket and flips the ball off its supporting surface
  */
 template <typename... Components>
 class AutoRunSystem : public System<Components...> {
@@ -30,16 +32,38 @@ public:
         auto* movement = em.template TryGetComponent<MovementComponent>(mTarget);
         if (!movement) return kContinue;
         movement->velocity.x = mSpeed;
+        // Codex: flight controls and spike-ball gravity flips
+        const auto* form = em.template TryGetComponent<Dash::ModeComponent>(mTarget);
+        const auto mode = form ? form->mode : Dash::Mode::Runner;
+        const auto& input = engine->GetInput();
+        const auto space = static_cast<size_t>(sf::Keyboard::Scancode::Space);
         auto* sprite = em.template TryGetComponent<SpriteComponent>(mTarget);
+        if (mode == Dash::Mode::Flying) {
+            movement->velocity.y = input.keydown[space] ? -320.f : 320.f;
+            const float pitch = input.keydown[space] ? -12.f : 12.f;
+            if (sprite) sprite->rotation = sf::degrees(-90.f + pitch);
+            return kContinue;
+        }
+
+        auto* gravity = em.template TryGetComponent<GravityComponent>(mTarget);
+        const auto* collision = em.template TryGetComponent<CollisionComponent>(mTarget);
+        if (collision && input.pressed[space]) {
+            if (mode == Dash::Mode::SpikeBall && gravity) {
+                if ((gravity->acceleration.y > 0.f && collision->onGround) ||
+                    (gravity->acceleration.y < 0.f && collision->onCeiling)) {
+                    gravity->acceleration.y = -gravity->acceleration.y;
+                    movement->velocity.y = gravity->acceleration.y * kFixedDt;
+                }
+            } else if (mode == Dash::Mode::Runner && collision->onGround) {
+                movement->velocity.y = -820.f;
+            }
+        }
         if (sprite && sprite->bounds.width > 0.f) {
             const float radius = sprite->bounds.width / 2.f;
-            const auto turn = sf::radians(mSpeed * kFixedDt / radius);
+            const bool inverted =
+                mode == Dash::Mode::SpikeBall && gravity && gravity->acceleration.y < 0.f;
+            const auto turn = sf::radians((inverted ? -mSpeed : mSpeed) * kFixedDt / radius);
             sprite->rotation = (sprite->rotation + turn).wrapUnsigned();
-        }
-        const auto* collision = em.template TryGetComponent<CollisionComponent>(mTarget);
-        if (collision && collision->onGround &&
-            engine->GetInput().pressed[static_cast<size_t>(sf::Keyboard::Scancode::Space)]) {
-            movement->velocity.y = -820.f;
         }
         return kContinue;
     }
