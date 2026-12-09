@@ -1,0 +1,85 @@
+CMPUT 350 Project 3 - Dash
+
+Christopher Lamers and Mohammad Umran Rahman
+
+The game
+--------
+We built Dash on our Project 2 ECS; it's an auto-runner with six stages and
+three lives to get through all of them
+
+- Press Space to start, then use Space to jump spikes when you're on the
+  ground. Let the runner go under the hanging gates
+- Reach the exit to move on. Hitting a hazard costs a life and sends you
+  back to the start of that stage if you've got a life left
+- Escape pauses and resumes the game. Press Q while paused to go back to
+  the menu
+
+How it works
+------------
+- Only the top scene runs and draws. Pause goes on top of the game, so when
+  you resume the runner is right where you left it
+- Systems run in the order we add them. The engine switches scenes between
+  ticks and displays the shared window once per rendered frame
+- The runner rolls as it moves and kicks up dust on the ground. The pulse
+  shader goes on the runner and the colour-cycle shader tints the hills
+- The three hill layers scroll at 0.2, 0.5 and 0.8 times the camera speed
+- All sprites share one texture atlas. We keep layer order and draw
+  consecutive sprites with the same shader in one vertex-array draw call
+
+Who worked on what
+------------------
+Mohammad Umran Rahman
+- Worked on the atlas gutter, shader registration and both original effects
+- Built the first playable scenes with auto-run, a camera that follows the
+  runner, spikes, lives, the pause menu and the win and game-over screens
+- Added text rendering and the first dust particle pool
+
+Christopher Lamers
+- Worked on rendering performance by skipping offscreen sprites, skipping
+  empty rows in the hill art and calculating the hill tint per vertex
+- Changed the game timing so several fixed ticks can run before a frame
+  is drawn
+
+Resources and lifetimes
+-----------------------
+- Each scene owns its entity, system, sprite, shader and sound managers and
+  has its own camera. Get the managers through SceneView. Holding a ScenePtr
+  keeps the scene and its managers alive even after it's popped
+- Scenes share the engine's window and atlas
+- GetInput() borrows the engine's input and the next poll replaces the events
+- RegisterTexture(path, rect) gives you an ID for that part of the atlas.
+  Register it in each scene that draws it. The same path and rectangle reuse
+  the same atlas entry
+- GetSprite(id) gives you a reference you can keep until that sprite manager
+  is destroyed, even if you register more sprites. GetTexture() gives you a
+  reference that lasts as long as the atlas. A sprite copy doesn't keep the
+  texture alive
+- Register shaders and sounds by name. GetShader(name) gives you a borrowed
+  pointer, or nullptr for a name it can't find. GetSound(name) gives you a
+  borrowed reference and throws if it can't find the name
+- You can keep the pointer or reference for as long as its manager lives
+- Reusing a shader name replaces its program. Reusing a sound name stops
+  the sound and binds it to the new buffer owned by the manager
+- Entity IDs belong to one scene. A removed slot can be reused, so check
+  the generation if you hold on to an ID across removals
+- Get a fresh component reference if storage for that type grows. Drop the
+  reference when the component or its entity is removed
+
+Build and run
+-------------
+    cmake --preset debug
+    cmake --build build --target platformer
+    ./build/platformer/platformer -path assets/
+
+AI and other sources
+--------------------
+- Mohammad used Claude for the atlas and shader changes, Dash scene setup,
+  auto-run, camera follow, hazards, text and the particle pool. His prompts
+  and notes on what he used are in AI-Usage-Umran.txt
+- Christopher used ChatGPT/Codex for the rendering and timing optimizations.
+  Those changes are marked "(ai disclosure): inherited from chatgpt optimization run"; he also used used Zed's AI code completions
+- The sprite sheets and SFML build setup came from the course starter.
+  The font is Kenney Future Narrow.
+- We used our Project 2 code and the course labs on ECS, sprites, cameras,
+  shaders and batching. Our Project 2 ABOUT.txt lists the support we used
+  for that code
